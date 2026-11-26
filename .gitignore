@@ -1,0 +1,8 @@
+# Herramientas y configuración local de agentes
+.tools/
+.agents/
+.opencode/
+skills-lock.json
+
+# Contexto y notas locales de desarrollo
+desarrollo/

@@ -1,26 +1,54 @@
-# 🏷️ [NOMBRE DEL EQUIPO] — Proyecto [NN]
+# 🏷️ VulkanStore
 
-> **Ficha del caso** — reemplaza este archivo: es la carta de presentación de tu equipo y lo primero que verá el panel en la sustentación.
+**Tienda virtual de productos institucionales de la facultad.**
+Gestión de Tecnologías en la Nube, GTN 2026-2, grupo 04.
 
 | Campo | Valor |
 |---|---|
-| Proyecto | [NN — nombre] |
-| Integrantes | [nombres y códigos] |
-| URL demo | https://... |
-| Costo mensual real | USD ... (objetivo: USD ...) |
-| Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-[equipo] --capabilities CAPABILITY_NAMED_IAM` |
+| Proyecto | 04 - Tienda virtual de la facultad |
+| Integrantes | Alejandro Rojas, Juan Sebastian Rios |
+| URL demo | Pendiente de despliegue |
+| Costo mensual real | Pendiente de facturación (objetivo: USD 20) |
+| Despliegue previsto | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-vulkanstore --capabilities CAPABILITY_NAMED_IAM` |
 
-## 🏗️ Arquitectura
-[Diagrama en docs/arquitectura.png — exporta tu diagrama y referéncialo aquí]
+## Problema
 
-## 🔑 Decisiones (resumen — la tabla completa en docs/decisiones.md)
-| Decisión | Elegimos | Alternativa descartada | Por qué |
-|---|---|---|---|
-| | | | |
+La tienda de productos institucionales vende actualmente solo de forma física los jueves. El proyecto debe ofrecer un catálogo en línea con carrito simple, soportar los picos de cada lanzamiento y conservar los pedidos aunque falle un componente.
 
-## 💰 Costos
-Ver `docs/costos.md` — estimado vs real y optimizaciones aplicadas.
+## Alcance
 
-## 🚀 Cómo levantar
-1. `cd app && docker compose up --build` → local
-2. `aws cloudformation deploy ...` → AWS (ver `iac/README.md`)
+- Catálogo con fotos, precios y disponibilidad.
+- Carrito y envío de pedidos para recoger en la facultad.
+- Administración de productos y pedidos.
+- Preparación y seguimiento de despachos por parte de bodega.
+- Persistencia de pedidos que evite pérdidas ante fallos.
+
+## Arquitectura objetivo
+
+- Frontend y backend separados en al menos dos contenedores.
+- Backend en ECS Fargate.
+- Base de datos relacional cifrada en RDS.
+- Archivos estáticos en S3, distribuidos con CloudFront.
+- Infraestructura completa y reproducible con CloudFormation.
+
+El diagrama de arquitectura con zonas de disponibilidad se agregará en `docs/arquitectura.png`.
+
+## Decisiones y costos
+
+- Decisiones completas: `docs/decisiones.md`.
+- Estimación y comparación de costos: `docs/costos.md`.
+
+## Cómo levantar
+
+La base actual de la aplicación se ejecuta con Docker Compose:
+
+```bash
+cd app
+docker compose up --build
+```
+
+El comando de despliegue en AWS quedará habilitado cuando la infraestructura de `iac/` esté completa.
+
+## Estado
+
+El proyecto está en construcción. La tienda, la infraestructura definitiva, el pipeline, la URL demo y las evidencias se incorporarán progresivamente.
