@@ -1,6 +1,6 @@
 # Contrato de API: catálogo y pedidos
 
-Contrato para el catálogo de HU-01 y la creación de pedidos de HU-02. El carrito vive en el frontend. Administración, autenticación e idempotencia pertenecen a pasos posteriores.
+Contrato para el catálogo de HU-01, la creación de pedidos de HU-02 y la consulta pública de estado. El carrito vive en el frontend. La autenticación y administración de HU-03 se documentan en [`api-admin.md`](api-admin.md). La idempotencia sigue pendiente del paso 11.
 
 ## Convenciones
 
@@ -120,6 +120,8 @@ El origen permitido se configura con `FRONTEND_ORIGIN`.
 
 No se permite `*` como origen.
 
+Se admiten credenciales para las sesiones del personal, métodos `GET`, `POST` y `PATCH`, y cabeceras `Content-Type`, `X-CSRF-Token` y `X-Pedido-Clave`. El frontend debe usar `credentials: "include"` para la administración. Ver las condiciones de cookies y CSRF en [`api-admin.md`](api-admin.md).
+
 ## Crear pedido
 
 ```http
@@ -127,7 +129,7 @@ POST /api/v1/pedidos
 Content-Type: application/json
 ```
 
-No requiere autenticación. No existen todavía endpoints públicos para listar o consultar pedidos y datos personales.
+No requiere autenticación. No existen endpoints públicos para listar pedidos ni consultar sus datos personales.
 
 Solicitud de ejemplo (datos ficticios para pruebas):
 
@@ -177,16 +179,42 @@ Solicitud de ejemplo (datos ficticios para pruebas):
       "precio_unitario_centavos": 3500000,
       "subtotal_centavos": 7000000
     }
-  ]
+  ],
+  "clave_consulta": "<clave aleatoria de consulta>"
 }
 ```
 
 - `id` es el número de pedido; no tiene por qué ser consecutivo sin huecos.
+- `clave_consulta` es un secreto aleatorio de 43 caracteres, entregado solo en esta confirmación. El texto entre `<...>` del ejemplo es un marcador, no una clave válida. Guardarlo junto al número de pedido sin registrarlo en logs. No es el identificador de idempotencia del paso 11.
 - Los detalles se devuelven ordenados por `producto_id`.
 - Los nombres y precios de compra se guardan en el detalle para conservar el histórico.
 - Se descuentan existencias y se guardan pedido y detalles en una sola transacción. Un conflicto o fallo antes del commit revierte todos los cambios.
 - La actualización condicional de stock impide vender las mismas unidades a dos compradores simultáneos.
 - Solo se envía éxito después de terminar el commit. La respuesta no repite los datos personales.
+
+## Consultar estado del pedido
+
+```http
+GET /api/v1/pedidos/1/estado
+X-Pedido-Clave: <clave_consulta entregada al confirmar>
+```
+
+Respuesta `200 OK`:
+
+```json
+{
+  "id": 1,
+  "estado": "listo_para_recoger"
+}
+```
+
+- Solo devuelve `id` y `estado` (`confirmado` o `listo_para_recoger`), nunca contacto, productos ni importes.
+- La clave se transmite en una cabecera, no en la URL ni en parámetros de consulta. Tratarla como un secreto y usar HTTPS en producción.
+- El backend almacena únicamente su hash SHA-256. La clave no aparece en las APIs del personal.
+- Pedido inexistente, clave ausente o incorrecta producen el mismo `404 PEDIDO_NO_ENCONTRADO`.
+- Los pedidos anteriores a esta migración conservan sus datos, pero no tienen clave y no admiten consulta pública. El personal puede verlos autenticándose.
+- La confirmación y las respuestas de la API llevan `Cache-Control: no-store` y `Referrer-Policy: no-referrer`.
+- Un fallo de BD durante esta consulta devuelve `503 SERVICIO_NO_DISPONIBLE`, sin detalles internos.
 
 ### Errores de pedidos
 
@@ -226,9 +254,7 @@ No considerar terminada la prueba de reintento sin duplicados de HU-02 hasta com
 
 ## Fuera de alcance actual
 
-- Crear, editar o desactivar productos.
 - Persistir el carrito en el backend, pagos, reservas y cancelaciones.
 - Reintentos idempotentes (paso 11).
-- Autenticación y roles.
-- Paginación y búsqueda.
+- Paginación y búsqueda del catálogo público.
 - Imágenes definitivas o almacenamiento de archivos en RDS.
