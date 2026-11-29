@@ -11,6 +11,17 @@ def test_rechaza_cors_abierto():
         create_app({"FRONTEND_ORIGIN": "*"})
 
 
+def test_cookie_falla_cerrada(monkeypatch):
+    monkeypatch.setenv("SESSION_COOKIE_SECURE", "valor-invalido")
+    with pytest.raises(ValueError, match="SESSION_COOKIE_SECURE"):
+        create_app()
+
+
+def test_samesite_none_requiere_https():
+    with pytest.raises(ValueError, match="SameSite=None"):
+        create_app({"SESSION_COOKIE_SECURE": False, "SESSION_COOKIE_SAMESITE": "None"})
+
+
 @pytest.mark.parametrize("prefijo", ["postgres://", "postgresql://", "postgresql+psycopg://"])
 def test_url_postgresql(monkeypatch, prefijo):
     monkeypatch.setenv("DATABASE_URL", prefijo + "usuario:clave@localhost/bd")

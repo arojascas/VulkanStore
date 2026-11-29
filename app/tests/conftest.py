@@ -6,9 +6,11 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.schema import CreateSchema, DropSchema
+from werkzeug.security import generate_password_hash
 
 from app import create_app
 from extensions import db
+from models import Usuario
 
 
 @pytest.fixture
@@ -27,6 +29,7 @@ def app(tmp_path):
         "SQLALCHEMY_DATABASE_URI": url,
         "SQLALCHEMY_ENGINE_OPTIONS": opciones,
         "FRONTEND_ORIGIN": "http://localhost:8080",
+        "SESSION_COOKIE_SECURE": False,
     })
     try:
         resultado = app.test_cli_runner().invoke(args=["db", "upgrade"])
@@ -62,3 +65,30 @@ def pedido(catalogo):
         "cliente": {"nombre": "Comprador de prueba", "correo": "prueba@example.com", "telefono": "+57 3001234567"},
         "items": [{"producto_id": 1, "cantidad": 2, "precio_centavos": 3500000}],
     }
+
+
+@pytest.fixture(scope="session")
+def contrasena_hash():
+    return generate_password_hash("credencial-solo-para-pruebas")
+
+
+@pytest.fixture
+def personal(app, contrasena_hash):
+    with app.app_context():
+        db.session.add_all([
+            Usuario(usuario="admin.prueba", rol="administrador", contrasena_hash=contrasena_hash),
+            Usuario(usuario="bodega.prueba", rol="bodega", contrasena_hash=contrasena_hash),
+        ])
+        db.session.commit()
+
+
+@pytest.fixture
+def autenticar(personal):
+    def iniciar(cliente, usuario="admin.prueba"):
+        csrf = cliente.get("/api/v1/auth/sesion").json["csrf_token"]
+        respuesta = cliente.post("/api/v1/auth/login", json={
+            "usuario": usuario, "contrasena": "credencial-solo-para-pruebas",
+        }, headers={"X-CSRF-Token": csrf})
+        assert respuesta.status_code == 200, respuesta.json
+        return {"X-CSRF-Token": respuesta.json["csrf_token"]}
+    return iniciar
