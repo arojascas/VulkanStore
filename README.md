@@ -40,7 +40,9 @@ El diagrama de arquitectura con zonas de disponibilidad se agregará en `docs/ar
 
 ## Cómo levantar
 
-La base actual de la aplicación se ejecuta con Docker Compose:
+Para ejecutar y probar el backend con base de datos, migraciones y catálogo de ejemplo, seguir [`app/README.md`](app/README.md).
+
+El Docker Compose de la plantilla conserva este comando, pero el empaquetado de migraciones y los dos contenedores se completan en el paso 13:
 
 ```bash
 cd app

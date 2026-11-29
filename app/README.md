@@ -1,0 +1,77 @@
+# Backend local
+
+Requiere Python 3.12 o superior. Los comandos siguientes se ejecutan desde la raíz del repositorio en PowerShell; no instalan herramientas globales.
+
+## Preparación
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r app/requirements-dev.txt
+Copy-Item app/.env.example .env
+.\.venv\Scripts\python.exe -m flask --app app/src/app db upgrade
+.\.venv\Scripts\python.exe -m flask --app app/src/app seed
+.\.venv\Scripts\python.exe -m flask --app app/src/app run --host 127.0.0.1 --port 8000
+```
+
+No sobrescribir un `.env` existente al preparar el entorno. Flask CLI carga el `.env` de la raíz; también se pueden definir variables de entorno directamente. `python app/src/app.py` conserva el arranque anterior y lee las variables del proceso, no carga `.env` por sí mismo.
+
+- `DATABASE_URL`: por defecto `sqlite:///vulkanstore.db`, guardada en `app/src/instance/` (ignorada por Git).
+- `FRONTEND_ORIGIN`: por defecto `http://localhost:8080`. Usar un solo origen explícito, sin `*`.
+- PostgreSQL: `postgresql+psycopg://usuario:clave@localhost:5432/vulkanstore`. También se aceptan los prefijos `postgresql://` y `postgres://`.
+- Para RDS, configurar la URL con TLS (por ejemplo `?sslmode=require`) y gestionar secretos fuera de Git. RDS cifrado, red y despliegue se implementan en los pasos de infraestructura, no aquí.
+
+El seed inserta los cinco productos de ejemplo que falten por ID; no repone stock, no reactiva productos ni sobrescribe ediciones. `src/productos.json` es la copia empaquetada del ejemplo aprobado en `docs/ejemplos/productos.json`; una prueba exige que coincidan. No ejecutar seed para reponer inventario.
+
+## Consulta y compra de prueba
+
+En otra terminal:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/health
+Invoke-RestMethod http://localhost:8000/api/v1/productos
+$pedido = @{
+    cliente = @{ nombre = 'Comprador de prueba'; correo = 'prueba@example.com'; telefono = '+57 3001234567' }
+    items = @(@{ producto_id = 1; cantidad = 2; precio_centavos = 3500000 })
+} | ConvertTo-Json -Depth 4
+Invoke-RestMethod http://localhost:8000/api/v1/pedidos -Method Post -ContentType 'application/json' -Body $pedido
+```
+
+Contrato completo y errores: [`docs/api.md`](../docs/api.md). La compra descuenta stock de verdad en la base local. Repetirla crea otro pedido: la idempotencia es el paso 11.
+
+## Pruebas
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -c app/pytest.ini -q
+```
+
+Por defecto cada prueba usa SQLite en un directorio temporal y ejecuta la migración inicial. Las pruebas no usan `DATABASE_URL` ni la base de desarrollo.
+
+Para PostgreSQL, usar exclusivamente una base de pruebas y un usuario con permiso para crear esquemas:
+
+```powershell
+$env:TEST_DATABASE_URL = 'postgresql+psycopg://usuario:clave@localhost:5432/vulkanstore_test'
+.\.venv\Scripts\python.exe -m pytest -c app/pytest.ini -q
+Remove-Item Env:TEST_DATABASE_URL
+```
+
+Cada prueba crea un esquema `vulkanstore_test_<uuid>` y elimina solo ese esquema al terminar. Se prueban migraciones, catálogo, seed, validaciones, stock concurrente, rollback, histórico y CORS.
+
+## Migraciones futuras
+
+Después de editar modelos:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app/src/app db migrate -m 'describir cambio'
+.\.venv\Scripts\python.exe -m flask --app app/src/app db upgrade
+.\.venv\Scripts\python.exe -m flask --app app/src/app db check
+```
+
+Revisar siempre la migración generada antes de aplicarla. No ejecutar `db downgrade base` sobre datos que se quieran conservar: elimina las tablas de esta entrega.
+
+## Límites de esta entrega
+
+- El servidor de Flask es solo para desarrollo. No se modificaron Docker, Compose, Jenkins ni infraestructura.
+- El Dockerfile actual conserva su arranque, pero todavía no empaqueta `migrations/` ni ejecuta migraciones. El catálogo requiere una BD inicializada; completar ese flujo en el paso 13 antes de desplegar.
+- La API de pedidos es pública y CORS no es autenticación ni protección contra abuso. No exponer este servidor local a Internet.
+- Usar solo datos ficticios en desarrollo y pruebas. Los datos reales de compradores deben ir al RDS cifrado del entorno definitivo.
+- No hay pagos, correos salientes, panel de pedidos, autenticación ni idempotencia.
