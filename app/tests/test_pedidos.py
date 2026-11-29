@@ -21,7 +21,8 @@ def test_crear_pedido(client, app, pedido):
     pedido["items"].insert(0, {"producto_id": 5, "cantidad": 3, "precio_centavos": 500000})
     respuesta = client.post("/api/v1/pedidos", json=pedido)
     assert respuesta.status_code == 201
-    assert respuesta.json == {
+    assert len(respuesta.json["clave_consulta"]) == 43
+    assert {campo: valor for campo, valor in respuesta.json.items() if campo != "clave_consulta"} == {
         "id": 1, "estado": "confirmado", "moneda": "COP", "total_centavos": 8500000,
         "items": [
             {"producto_id": 1, "nombre": "Polo Facultad", "cantidad": 2,
@@ -123,7 +124,8 @@ def test_guarda_precios_y_nombres_historicos(client, app, pedido):
         producto.nombre = "Nombre nuevo"
         producto.precio_centavos = 999
         db.session.commit()
-        assert db.session.get(Pedido, respuesta.json["id"]).to_dict() == respuesta.json
+        esperado = {campo: valor for campo, valor in respuesta.json.items() if campo != "clave_consulta"}
+        assert db.session.get(Pedido, respuesta.json["id"]).to_dict() == esperado
 
 
 def test_dos_compras_por_ultima_unidad(app, pedido):

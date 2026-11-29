@@ -1,4 +1,6 @@
 import re
+import secrets
+from hashlib import sha256
 
 from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy.exc import SQLAlchemyError
@@ -61,7 +63,8 @@ def validar_pedido(datos):
 
 
 def guardar_pedido(cliente, items):
-    pedido = Pedido(**cliente, total_centavos=0)
+    clave_consulta = secrets.token_urlsafe(32)
+    pedido = Pedido(**cliente, total_centavos=0, clave_consulta_hash=sha256(clave_consulta.encode()).hexdigest())
     for item in items:
         producto_id = item["producto_id"]
         # El orden por ID evita bloqueos cruzados; la condición protege el stock también en SQLite.
@@ -73,7 +76,7 @@ def guardar_pedido(cliente, items):
                 Producto.precio_centavos == item["precio_centavos"],
                 Producto.stock >= item["cantidad"],
             )
-            .values(stock=Producto.stock - item["cantidad"])
+            .values(stock=Producto.stock - item["cantidad"], version=Producto.version + 1)
             .execution_options(synchronize_session=False)
         )
         producto = db.session.get(Producto, producto_id, populate_existing=True)
@@ -104,6 +107,7 @@ def guardar_pedido(cliente, items):
     db.session.add(pedido)
     db.session.flush()
     respuesta = pedido.to_dict()
+    respuesta["clave_consulta"] = clave_consulta
     db.session.commit()
     return respuesta
 
@@ -127,3 +131,16 @@ def crear_pedido():
             "codigo": "PEDIDOS_NO_DISPONIBLES",
             "mensaje": "No se pudo confirmar el pedido. No reintentes automáticamente.",
         }), 503
+
+
+@pedidos.get("/api/v1/pedidos/<int:pedido_id>/estado")
+def consultar_estado_publico(pedido_id):
+    clave = request.headers.get("X-Pedido-Clave", "")
+    if not 1 <= pedido_id <= 2**31 - 1 or not re.fullmatch(r"[A-Za-z0-9_-]{43}", clave):
+        return jsonify(error={"codigo": "PEDIDO_NO_ENCONTRADO", "mensaje": "El pedido no existe o la clave no es válida."}), 404
+    pedido = db.session.scalar(db.select(Pedido).where(
+        Pedido.id == pedido_id, Pedido.clave_consulta_hash == sha256(clave.encode()).hexdigest(),
+    ))
+    if pedido is None:
+        return jsonify(error={"codigo": "PEDIDO_NO_ENCONTRADO", "mensaje": "El pedido no existe o la clave no es válida."}), 404
+    return jsonify(id=pedido.id, estado=pedido.estado)

@@ -17,6 +17,7 @@ class Producto(db.Model):
     imagen_url = db.Column(db.String(2048), nullable=False)
     stock = db.Column(db.Integer, nullable=False)
     activo = db.Column(db.Boolean, nullable=False, default=True)
+    version = db.Column(db.Integer, nullable=False, default=1, server_default="1")
 
     def to_dict(self):
         return {
@@ -46,6 +47,7 @@ class Pedido(db.Model):
     moneda = db.Column(db.String(3), nullable=False, default="COP")
     total_centavos = db.Column(db.BigInteger, nullable=False)
     creado_en = db.Column(db.DateTime(timezone=True), nullable=False, server_default=db.func.now())
+    clave_consulta_hash = db.Column(db.String(64), unique=True, index=True, nullable=True)
     detalles = db.relationship(
         "DetallePedido", cascade="all, delete-orphan", order_by="DetallePedido.producto_id"
     )
@@ -87,3 +89,31 @@ class DetallePedido(db.Model):
             "precio_unitario_centavos": self.precio_unitario_centavos,
             "subtotal_centavos": self.cantidad * self.precio_unitario_centavos,
         }
+
+
+class Usuario(db.Model):
+    __tablename__ = "usuarios"
+    __table_args__ = (
+        db.CheckConstraint("rol IN ('administrador', 'bodega')", name="usuario_rol_valido"),
+        db.CheckConstraint("fallos_login >= 0", name="usuario_fallos_no_negativos"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    usuario = db.Column(db.String(80), unique=True, nullable=False)
+    contrasena_hash = db.Column(db.String(255), nullable=False)
+    rol = db.Column(db.String(20), nullable=False)
+    activo = db.Column(db.Boolean, nullable=False, default=True)
+    fallos_login = db.Column(db.Integer, nullable=False, default=0)
+    bloqueado_hasta = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {"id": self.id, "usuario": self.usuario, "rol": self.rol}
+
+
+class Sesion(db.Model):
+    __tablename__ = "sesiones"
+
+    token_hash = db.Column(db.String(64), primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=True)
+    csrf_token = db.Column(db.String(43), nullable=False)
+    expira_en = db.Column(db.DateTime, nullable=False, index=True)

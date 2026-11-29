@@ -17,6 +17,8 @@ No sobrescribir un `.env` existente al preparar el entorno. Flask CLI carga el `
 
 - `DATABASE_URL`: por defecto `sqlite:///vulkanstore.db`, guardada en `app/src/instance/` (ignorada por Git).
 - `FRONTEND_ORIGIN`: por defecto `http://localhost:8080`. Usar un solo origen explícito, sin `*`.
+- `SESSION_COOKIE_SECURE`: `true` por defecto; el `.env.example` usa `false` exclusivamente para HTTP local. En producción debe ser `true`.
+- `SESSION_COOKIE_SAMESITE`: `Lax` por defecto. `None` requiere `Secure=true` y HTTPS si frontend y API se publican en sitios distintos.
 - PostgreSQL: `postgresql+psycopg://usuario:clave@localhost:5432/vulkanstore`. También se aceptan los prefijos `postgresql://` y `postgres://`.
 - Para RDS, configurar la URL con TLS (por ejemplo `?sslmode=require`) y gestionar secretos fuera de Git. RDS cifrado, red y despliegue se implementan en los pasos de infraestructura, no aquí.
 
@@ -38,6 +40,23 @@ Invoke-RestMethod http://localhost:8000/api/v1/pedidos -Method Post -ContentType
 
 Contrato completo y errores: [`docs/api.md`](../docs/api.md). La compra descuenta stock de verdad en la base local. Repetirla crea otro pedido: la idempotencia es el paso 11.
 
+La confirmación entrega `clave_consulta`. Guardarla con el ID del pedido y enviarla como `X-Pedido-Clave` a `GET /api/v1/pedidos/<id>/estado`. No enviarla en la URL ni registrarla en logs. La consulta solo devuelve estado y número de pedido.
+
+## Cuentas del personal
+
+Después de migrar, crear las cuentas que necesite el equipo. No hay usuarios ni contraseñas predeterminados:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app/src/app crear-usuario --usuario admin.local --rol administrador
+.\.venv\Scripts\python.exe -m flask --app app/src/app crear-usuario --usuario bodega.local --rol bodega
+```
+
+`admin.local` y `bodega.local` son nombres de ejemplo, no cuentas preexistentes. Puedes cambiarlos por nombres de 3 a 80 caracteres: minúsculas, números, `.`, `_` o `-`. El comando pide una contraseña de 12 a 128 caracteres y confirmación, sin mostrarla ni incluirla en argumentos. Guarda un hash scrypt, no texto plano, y no sobrescribe cuentas existentes. El seed de productos no crea cuentas.
+
+Contrato para login, cookie, CSRF, permisos, edición de productos y pedidos: [`docs/api-admin.md`](../docs/api-admin.md). Bodega solo ve pedidos y los marca listos; no gestiona productos.
+
+La migración del paso 9 conserva productos, pedidos y detalles existentes. Los productos anteriores comienzan con `version=1`; los pedidos anteriores no obtienen retroactivamente una clave pública de consulta. Esa limitación no impide que el personal los consulte autenticándose. No ejecutar downgrade en una BD con sesiones que se quieran conservar: elimina las cuentas, sesiones, versiones y claves incorporadas en este paso.
+
 ## Pruebas
 
 ```powershell
@@ -54,7 +73,7 @@ $env:TEST_DATABASE_URL = 'postgresql+psycopg://usuario:clave@localhost:5432/vulk
 Remove-Item Env:TEST_DATABASE_URL
 ```
 
-Cada prueba crea un esquema `vulkanstore_test_<uuid>` y elimina solo ese esquema al terminar. Se prueban migraciones, catálogo, seed, validaciones, stock concurrente, rollback, histórico y CORS.
+Cada prueba crea un esquema `vulkanstore_test_<uuid>` y elimina solo ese esquema al terminar. Se prueban migraciones con datos previos, catálogo, seed, validaciones, stock concurrente, rollback, histórico, sesiones, CSRF, roles, edición versionada, consulta de estado y CORS.
 
 ## Migraciones futuras
 
@@ -74,4 +93,4 @@ Revisar siempre la migración generada antes de aplicarla. No ejecutar `db downg
 - El Dockerfile actual conserva su arranque, pero todavía no empaqueta `migrations/` ni ejecuta migraciones. El catálogo requiere una BD inicializada; completar ese flujo en el paso 13 antes de desplegar.
 - La API de pedidos es pública y CORS no es autenticación ni protección contra abuso. No exponer este servidor local a Internet.
 - Usar solo datos ficticios en desarrollo y pruebas. Los datos reales de compradores deben ir al RDS cifrado del entorno definitivo.
-- No hay pagos, correos salientes, panel de pedidos, autenticación ni idempotencia.
+- No hay pagos, correos salientes, pantallas administrativas ni idempotencia. Autenticación y APIs administrativas sí están implementadas (paso 9).
