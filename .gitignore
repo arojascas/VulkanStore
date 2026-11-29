@@ -6,3 +6,16 @@ skills-lock.json
 
 # Contexto y notas locales de desarrollo
 desarrollo/
+/cosas/
+
+# Entornos, secretos y archivos generados de Python
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+instance/

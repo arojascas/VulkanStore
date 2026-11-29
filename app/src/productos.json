@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "nombre": "Polo Facultad",
+      "descripcion": "Polo de algodón con el logo institucional.",
+      "precio_centavos": 3500000,
+      "moneda": "COP",
+      "imagen_url": "/assets/productos/polo-facultad.svg",
+      "stock": 12,
+      "disponible": true
+    },
+    {
+      "id": 2,
+      "nombre": "Polo Vulkan",
+      "descripcion": "Polo de edición VulkanStore.",
+      "precio_centavos": 3800000,
+      "moneda": "COP",
+      "imagen_url": "/assets/productos/polo-vulkan.svg",
+      "stock": 8,
+      "disponible": true
+    },
+    {
+      "id": 3,
+      "nombre": "Gorra Facultad",
+      "descripcion": "Gorra ajustable con el logo institucional.",
+      "precio_centavos": 2500000,
+      "moneda": "COP",
+      "imagen_url": "/assets/productos/gorra-facultad.svg",
+      "stock": 10,
+      "disponible": true
+    },
+    {
+      "id": 4,
+      "nombre": "Gorra Vulkan",
+      "descripcion": "Gorra de edición VulkanStore.",
+      "precio_centavos": 2600000,
+      "moneda": "COP",
+      "imagen_url": "/assets/productos/gorra-vulkan.svg",
+      "stock": 0,
+      "disponible": false
+    },
+    {
+      "id": 5,
+      "nombre": "Pack de Stickers",
+      "descripcion": "Paquete de stickers institucionales.",
+      "precio_centavos": 500000,
+      "moneda": "COP",
+      "imagen_url": "/assets/productos/stickers.svg",
+      "stock": 40,
+      "disponible": true
+    }
+  ],
+  "total": 5
+}
