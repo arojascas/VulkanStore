@@ -22,7 +22,7 @@ No sobrescribir un `.env` existente al preparar el entorno. Flask CLI carga el `
 - PostgreSQL: `postgresql+psycopg://usuario:clave@localhost:5432/vulkanstore`. También se aceptan los prefijos `postgresql://` y `postgres://`.
 - Para RDS, configurar la URL con TLS (por ejemplo `?sslmode=require`) y gestionar secretos fuera de Git. RDS cifrado, red y despliegue se implementan en los pasos de infraestructura, no aquí.
 
-El seed inserta los cinco productos de ejemplo que falten por ID; no repone stock, no reactiva productos ni sobrescribe ediciones. `src/productos.json` es la copia empaquetada del ejemplo aprobado en `docs/ejemplos/productos.json`; una prueba exige que coincidan. No ejecutar seed para reponer inventario.
+El seed inserta los cinco productos de ejemplo que falten por ID y crea las cuentas demo admin/admin y bodega/bodega si no existen. No repone stock, no reactiva productos ni sobrescribe ediciones ni cuentas existentes. `src/productos.json` es la copia empaquetada del ejemplo aprobado en `docs/ejemplos/productos.json`; una prueba exige que coincidan. No ejecutar seed para reponer inventario.
 
 ## Consulta y compra de prueba
 
@@ -46,14 +46,14 @@ La confirmación entrega `clave_consulta`. Guardarla con el ID del pedido y envi
 
 ## Cuentas del personal
 
-Después de migrar, crear las cuentas que necesite el equipo. No hay usuarios ni contraseñas predeterminados:
+El seed crea las cuentas demo admin/admin y bodega/bodega si no existen. Son credenciales débiles solo para local; cambiarlas o desactivarlas antes de producción. Para cuentas reales, crear por CLI:
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app app/src/app crear-usuario --usuario admin.local --rol administrador
 .\.venv\Scripts\python.exe -m flask --app app/src/app crear-usuario --usuario bodega.local --rol bodega
 ```
 
-`admin.local` y `bodega.local` son nombres de ejemplo, no cuentas preexistentes. Puedes cambiarlos por nombres de 3 a 80 caracteres: minúsculas, números, `.`, `_` o `-`. El comando pide una contraseña de 12 a 128 caracteres y confirmación, sin mostrarla ni incluirla en argumentos. Guarda un hash scrypt, no texto plano, y no sobrescribe cuentas existentes. El seed de productos no crea cuentas.
+`admin.local` y `bodega.local` son nombres de ejemplo, no cuentas preexistentes. Puedes cambiarlos por nombres de 3 a 80 caracteres: minúsculas, números, `.`, `_` o `-`. El comando pide una contraseña de 12 a 128 caracteres y confirmación, sin mostrarla ni incluirla en argumentos. Guarda un hash scrypt, no texto plano, y no sobrescribe cuentas existentes. El seed tampoco sobrescribe cuentas demo existentes.
 
 Contrato para login, cookie, CSRF, permisos, edición de productos y pedidos: [`docs/api-admin.md`](../docs/api-admin.md). Bodega solo ve pedidos y los marca listos; no gestiona productos.
 

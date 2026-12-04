@@ -11,7 +11,7 @@ Base: `/api/v1`. Usa JSON y los errores `{"error":{"codigo":"...","mensaje":"...
 | Ver pedidos, contacto y detalles | Sí | Sí | No |
 | Marcar pedido listo para recoger | Sí | Sí | No |
 
-Las cuentas se crean por CLI, no por una API pública. Los permisos y la activación del usuario se consultan en la BD en cada petición; no se confía en un rol enviado por el navegador.
+Las cuentas se crean por CLI, no por una API pública. Para la demo local, el comando seed crea admin/admin y bodega/bodega si no existen. Son credenciales débiles solo para demo; cambiarlas o desactivarlas antes de producción. crear-usuario exige contraseñas de 12 a 128 caracteres para cuentas reales. Los permisos y la activación del usuario se consultan en la BD en cada petición; no se confía en un rol enviado por el navegador.
 
 ## Sesiones y CSRF
 
