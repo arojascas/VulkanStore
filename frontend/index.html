@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Catálogo | VulkanStore</title>
+  <meta name="description" content="Polos, gorras y stickers de la facultad. Pide en línea y recoge en el campus.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor cabecera__interior">
+      <a class="marca" href="index.html">VulkanStore</a>
+      <nav class="navegacion" aria-label="Principal">
+        <a href="index.html" aria-current="page">Catálogo</a>
+        <a href="carrito.html">Carrito <span class="contador" data-contador-carrito hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+  <div id="avisos" class="avisos" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="contenido">
+    <section class="portada">
+      <div class="contenedor portada__interior">
+        <div>
+          <h1>Productos de la facultad, listos para recoger.</h1>
+          <p>Polos, gorras y stickers. Pide en línea y recoge en el campus.</p>
+          <a class="boton boton--claro" href="#catalogo">Ver productos</a>
+        </div>
+        <figure class="portada__visual">
+          <img src="assets/productos/polo-facultad.svg" alt="" width="420" height="525" fetchpriority="high">
+          <figcaption>Imagen de muestra</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="catalogo" id="catalogo" aria-labelledby="titulo-catalogo">
+      <div class="contenedor">
+        <div class="seccion__cabecera">
+          <h2 id="titulo-catalogo">Catálogo</h2>
+          <p class="seccion__nota">Precios en COP. Datos de ejemplo para la demo.</p>
+        </div>
+        <div id="estado-catalogo" class="estado-contenedor" aria-live="polite"></div>
+        <div id="grilla-productos" class="grilla-productos" aria-busy="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__interior">
+      <p><strong>VulkanStore</strong></p>
+      <p>GTN 2026-2, grupo 04. Catálogo de ejemplo para la demo.</p>
+    </div>
+  </footer>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/catalogo.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Consulta tu pedido | VulkanStore</title>
+  <meta name="description" content="Consulta el estado de tu pedido con el número y la clave de consulta.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor cabecera__interior">
+      <a class="marca" href="index.html">VulkanStore</a>
+      <nav class="navegacion" aria-label="Principal">
+        <a href="index.html">Catálogo</a>
+        <a href="carrito.html">Carrito <span class="contador" data-contador-carrito hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+  <div id="avisos" class="avisos" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor">
+      <header class="pagina__cabecera">
+        <h1 id="titulo-pedido">Consulta tu pedido</h1>
+        <p id="subtitulo-pedido">Ingresa el número y la clave que recibiste al confirmar.</p>
+      </header>
+
+      <div id="estado-pedido" class="estado-contenedor" aria-live="polite"></div>
+
+      <section id="detalle-pedido" class="pedido" hidden>
+        <dl class="pedido__datos">
+          <div>
+            <dt>Número de pedido</dt>
+            <dd id="pedido-id"></dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd id="pedido-estado"></dd>
+          </div>
+        </dl>
+
+        <div class="pedido__clave">
+          <h2>Clave de consulta</h2>
+          <p>Guárdala para consultar el estado. No la compartas.</p>
+          <code id="pedido-clave"></code>
+          <button id="copiar-clave" class="boton boton--secundario" type="button">Copiar clave</button>
+        </div>
+
+        <a class="boton" href="index.html">Volver al catálogo</a>
+      </section>
+
+      <section id="consulta-pedido" class="consulta" hidden>
+        <h2>Consultar un pedido</h2>
+        <p>Ingresa el número y la clave que recibiste al confirmar.</p>
+        <form id="form-consulta" class="formulario formulario--compacto" novalidate>
+          <div class="campo">
+            <label for="consulta-id">Número de pedido</label>
+            <input id="consulta-id" name="id" type="text" inputmode="numeric" pattern="[0-9]+" required>
+          </div>
+          <div class="campo">
+            <label for="consulta-clave">Clave de consulta</label>
+            <input id="consulta-clave" name="clave" type="text" autocomplete="off" required>
+          </div>
+          <button class="boton" type="submit">Consultar</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__interior">
+      <p><strong>VulkanStore</strong></p>
+      <p>GTN 2026-2, grupo 04. Catálogo de ejemplo para la demo.</p>
+    </div>
+  </footer>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/pedido.js"></script>
+</body>
+</html>

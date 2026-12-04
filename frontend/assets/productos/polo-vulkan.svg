@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <rect width="800" height="1000" fill="#E9EDF1"/>
+  <path d="M250 280 L330 225 L400 255 L470 225 L550 280 L620 370 L545 440 L545 745 L255 745 L255 440 L180 370 Z" fill="#1F7A8C" stroke="#0E2A47" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M330 225 L400 310 L470 225" fill="none" stroke="#0E2A47" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M400 310 L400 745" stroke="#F6F8FA" stroke-width="3" stroke-dasharray="10 12"/>
+  <circle cx="400" cy="355" r="7" fill="#F6F8FA"/>
+  <text x="400" y="900" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-size="24" fill="#5C6B7A">Imagen de muestra</text>
+</svg>
