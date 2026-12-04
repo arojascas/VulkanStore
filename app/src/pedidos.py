@@ -1,9 +1,11 @@
+import json
 import re
 import secrets
 from hashlib import sha256
+from uuid import RFC_4122, UUID
 
 from flask import Blueprint, current_app, jsonify, request
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.exceptions import BadRequest
 
 from extensions import db
@@ -19,9 +21,26 @@ class ErrorPedido(Exception):
         self.status = status
 
 
+def validar_solicitud_id(valor):
+    if not isinstance(valor, str):
+        raise ErrorPedido("DATOS_INVALIDOS", "El campo solicitud_id no es válido.")
+    try:
+        identificador = UUID(valor)
+    except (AttributeError, ValueError):
+        raise ErrorPedido("DATOS_INVALIDOS", "El campo solicitud_id no es válido.") from None
+    if (
+        identificador.version != 4
+        or identificador.variant != RFC_4122
+        or str(identificador) != valor.lower()
+    ):
+        raise ErrorPedido("DATOS_INVALIDOS", "El campo solicitud_id debe ser un UUID v4.")
+    return str(identificador)
+
+
 def validar_pedido(datos):
-    if not isinstance(datos, dict) or set(datos) != {"cliente", "items"}:
-        raise ErrorPedido("DATOS_INVALIDOS", "Envía únicamente cliente e items.")
+    if not isinstance(datos, dict) or set(datos) != {"solicitud_id", "cliente", "items"}:
+        raise ErrorPedido("DATOS_INVALIDOS", "Envía únicamente solicitud_id, cliente e items.")
+    solicitud_id = validar_solicitud_id(datos["solicitud_id"])
     cliente = datos["cliente"]
     campos = {"nombre": 120, "correo": 254, "telefono": 25}
     if not isinstance(cliente, dict) or set(cliente) != set(campos):
@@ -59,12 +78,54 @@ def validar_pedido(datos):
         if item["producto_id"] in ids:
             raise ErrorPedido("DATOS_INVALIDOS", "No repitas productos; usa la cantidad.")
         ids.add(item["producto_id"])
-    return cliente, sorted(items, key=lambda item: item["producto_id"])
+    return solicitud_id, cliente, sorted(items, key=lambda item: item["producto_id"])
 
 
-def guardar_pedido(cliente, items):
+def huella_pedido(cliente, items):
+    contenido = json.dumps(
+        {"cliente": cliente, "items": items},
+        sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+    )
+    return sha256(contenido.encode("utf-8")).hexdigest()
+
+
+def guardar_pedido(solicitud_id, cliente, items, reintentar=True):
+    huella = huella_pedido(cliente, items)
     clave_consulta = secrets.token_urlsafe(32)
-    pedido = Pedido(**cliente, total_centavos=0, clave_consulta_hash=sha256(clave_consulta.encode()).hexdigest())
+    pedido = Pedido(
+        **cliente,
+        total_centavos=0,
+        solicitud_id=solicitud_id,
+        huella_solicitud=huella,
+        clave_consulta_hash=sha256(clave_consulta.encode()).hexdigest(),
+    )
+    db.session.add(pedido)
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        existente = db.session.scalar(
+            db.select(Pedido)
+            .where(Pedido.solicitud_id == solicitud_id)
+            .execution_options(populate_existing=True)
+        )
+        if existente is None:
+            if reintentar:
+                return guardar_pedido(solicitud_id, cliente, items, reintentar=False)
+            raise
+        if existente.huella_solicitud != huella:
+            raise ErrorPedido(
+                "SOLICITUD_REUTILIZADA",
+                "La solicitud ya se usó con otro contenido. Genera una nueva.",
+                status=409,
+            ) from None
+        nueva_clave = secrets.token_urlsafe(32)
+        existente.clave_consulta_hash = sha256(nueva_clave.encode()).hexdigest()
+        db.session.commit()
+        respuesta = existente.to_dict()
+        respuesta["clave_consulta"] = nueva_clave
+        return respuesta, False
+
     for item in items:
         producto_id = item["producto_id"]
         # El orden por ID evita bloqueos cruzados; la condición protege el stock también en SQLite.
@@ -104,12 +165,11 @@ def guardar_pedido(cliente, items):
             cantidad=item["cantidad"],
             precio_unitario_centavos=producto.precio_centavos,
         ))
-    db.session.add(pedido)
     db.session.flush()
     respuesta = pedido.to_dict()
     respuesta["clave_consulta"] = clave_consulta
     db.session.commit()
-    return respuesta
+    return respuesta, True
 
 
 @pedidos.post("/api/v1/pedidos")
@@ -117,8 +177,9 @@ def crear_pedido():
     if not request.is_json:
         return jsonify(error={"codigo": "JSON_REQUERIDO", "mensaje": "Envía application/json."}), 415
     try:
-        cliente, items = validar_pedido(request.get_json())
-        return jsonify(guardar_pedido(cliente, items)), 201
+        solicitud_id, cliente, items = validar_pedido(request.get_json())
+        respuesta, creado = guardar_pedido(solicitud_id, cliente, items)
+        return jsonify(respuesta), 201 if creado else 200
     except BadRequest:
         return jsonify(error={"codigo": "JSON_INVALIDO", "mensaje": "El JSON no es válido."}), 400
     except ErrorPedido as error:
@@ -129,7 +190,7 @@ def crear_pedido():
         current_app.logger.error("Fallo de base de datos al crear un pedido")
         return jsonify(error={
             "codigo": "PEDIDOS_NO_DISPONIBLES",
-            "mensaje": "No se pudo confirmar el pedido. No reintentes automáticamente.",
+            "mensaje": "No se pudo confirmar el pedido. Reintenta con la misma solicitud_id.",
         }), 503
 
 

@@ -29,9 +29,9 @@ def test_id_no_es_suficiente(client, pedido, clave):
     assert respuesta.json == no_existe.json
 
 
-def test_clave_no_da_acceso_a_otro_pedido(client, pedido):
+def test_clave_no_da_acceso_a_otro_pedido(client, pedido, nueva_solicitud):
     primero = client.post("/api/v1/pedidos", json=pedido).json
-    segundo = client.post("/api/v1/pedidos", json=pedido).json
+    segundo = client.post("/api/v1/pedidos", json=nueva_solicitud(pedido)).json
     assert primero["clave_consulta"] != segundo["clave_consulta"]
     respuesta = client.get(f"/api/v1/pedidos/{segundo['id']}/estado", headers={"X-Pedido-Clave": primero["clave_consulta"]})
     assert respuesta.status_code == 404
@@ -54,6 +54,8 @@ def test_migracion_con_datos_previos(client, app, pedido):
         assert guardado.total_centavos == compra["total_centavos"]
         assert len(guardado.detalles) == 1
         assert guardado.clave_consulta_hash is None
+        assert guardado.solicitud_id is None
+        assert guardado.huella_solicitud is None
         producto = db.session.get(Producto, 1)
         assert producto.stock == 10 and producto.version == 1
     assert client.get(f"/api/v1/pedidos/{compra['id']}/estado", headers={"X-Pedido-Clave": compra["clave_consulta"]}).status_code == 404

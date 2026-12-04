@@ -48,6 +48,8 @@ class Pedido(db.Model):
     total_centavos = db.Column(db.BigInteger, nullable=False)
     creado_en = db.Column(db.DateTime(timezone=True), nullable=False, server_default=db.func.now())
     clave_consulta_hash = db.Column(db.String(64), unique=True, index=True, nullable=True)
+    solicitud_id = db.Column(db.String(36), unique=True, index=True, nullable=True)
+    huella_solicitud = db.Column(db.String(64), nullable=True)
     detalles = db.relationship(
         "DetallePedido", cascade="all, delete-orphan", order_by="DetallePedido.producto_id"
     )
