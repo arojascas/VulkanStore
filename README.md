@@ -44,15 +44,18 @@ Para ejecutar y probar el backend con base de datos, migraciones y catálogo de 
 
 Para el catálogo, el carrito, el checkout y la administración local, seguir [`frontend/README.md`](frontend/README.md). El frontend se sirve en `http://localhost:8080` y consume la API en `http://localhost:8000`. El panel de administración está en `http://localhost:8080/admin/login.html`; el seed de ejemplo crea admin/admin y bodega/bodega, y las cuentas reales se crean por CLI según esa guía.
 
-El Docker Compose de la plantilla conserva este comando, pero el empaquetado de migraciones y los dos contenedores se completan en el paso 13:
+Para levantar la tienda completa en Docker:
 
 ```bash
 cd app
 docker compose up --build
 ```
 
-El comando de despliegue en AWS quedará habilitado cuando la infraestructura de `iac/` esté completa.
+Frontend: `http://localhost:8080`.
+Backend: `http://localhost:8000`.
+
+El frontend usa nginx y proxy `/api/` al backend. La base local es SQLite en un volumen. El seed crea los productos y las cuentas demo `admin`/`admin` y `bodega`/`bodega`, solo para demostración. El comando de despliegue en AWS quedará habilitado cuando la infraestructura de `iac/` esté completa.
 
 ## Estado
 
-El catálogo, el carrito, el checkout y la administración funcionan en local. El empaquetado Docker, la infraestructura definitiva, el pipeline, la URL demo y las evidencias se incorporarán progresivamente.
+El catálogo, el carrito, el checkout, la administración y Docker Compose funcionan en local. La infraestructura AWS, el pipeline, la URL demo y las evidencias se incorporarán progresivamente.

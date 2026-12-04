@@ -61,6 +61,33 @@ La migración del paso 9 conserva productos, pedidos y detalles existentes. Los 
 
 La migración del paso 11 conserva los pedidos existentes. Esos pedidos quedan con `solicitud_id` nulo y no se pueden reintentar de forma idempotente; los nuevos sí.
 
+## Docker local
+
+Desde la raíz:
+
+    cd app
+    docker compose up --build
+
+Servicios:
+
+- Frontend: http://localhost:8080
+- Backend: http://localhost:8000
+
+El frontend usa nginx y proxy /api/ al backend. La base local es SQLite en el volumen backend-data. Al arrancar, el backend ejecuta las migraciones y el seed, que crea los cinco productos y las cuentas demo admin/admin y bodega/bodega.
+
+Las cuentas demo son solo para local. No usarlas en producción. Para cuentas reales:
+
+    docker compose exec backend flask --app app crear-usuario --usuario admin.local --rol administrador
+
+Comandos útiles:
+
+    docker compose ps
+    docker compose logs -f backend
+    docker compose down
+    docker compose down -v
+
+down detiene los contenedores y conserva el volumen. down -v borra la base y los datos. El Compose local es para demostración; RDS cifrado, ECS, ALB y CloudFront se implementan en los pasos 17 y 19. En ECS, las migraciones deben ejecutarse como una tarea aparte, no en cada instancia.
+
 ## Pruebas
 
 ```powershell
@@ -93,8 +120,9 @@ Revisar siempre la migración generada antes de aplicarla. No ejecutar `db downg
 
 ## Límites de esta entrega
 
-- El servidor de Flask es solo para desarrollo. No se modificaron Docker, Compose, Jenkins ni infraestructura.
-- El Dockerfile actual conserva su arranque, pero todavía no empaqueta `migrations/` ni ejecuta migraciones. El catálogo requiere una BD inicializada; completar ese flujo en el paso 13 antes de desplegar.
+- El servidor de Flask es solo para desarrollo; para la demo local usar Docker Compose.
+- El Dockerfile empaqueta src, migrations y el entrypoint. El Compose local usa SQLite en un volumen; RDS y ECS se configuran en los pasos 17 y 19.
+- Jenkins y la infraestructura AWS se completan en los pasos 19 y 20.
 - La API de pedidos es pública y CORS no es autenticación ni protección contra abuso. No exponer este servidor local a Internet.
 - Usar solo datos ficticios en desarrollo y pruebas. Los datos reales de compradores deben ir al RDS cifrado del entorno definitivo.
-- No hay pagos, correos salientes ni pantallas administrativas. Autenticación, APIs administrativas e idempotencia del checkout sí están implementadas (pasos 9 y 11).
+- No hay pagos ni correos salientes. Autenticación, administración e idempotencia están implementadas (pasos 9, 10 y 11).

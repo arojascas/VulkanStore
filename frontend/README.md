@@ -18,6 +18,15 @@ El backend debe permitir el origen http://localhost:8080. Es el valor por defect
 
 La URL de la API se configura en frontend/config.js. Para producción, cambiarla por el dominio de CloudFront o del ALB.
 
+## Docker
+
+El contenedor nginx sirve el frontend y proxy /api/ al backend. Se levanta desde app:
+
+    cd app
+    docker compose up --build
+
+Abrir http://localhost:8080. La API queda en http://localhost:8000. El contenedor usa config.docker.js con la API en el mismo origen; config.js sigue siendo para el servidor Python local.
+
 ## Páginas
 
 - index.html: catálogo con estados de carga, vacío, error y reintento.
