@@ -135,6 +135,7 @@ Solicitud de ejemplo (datos ficticios para pruebas):
 
 ```json
 {
+  "solicitud_id": "2a67a739-1dc8-4b2d-9a4c-2d12c05fd4f1",
   "cliente": {
     "nombre": "Comprador de prueba",
     "correo": "prueba@example.com",
@@ -152,6 +153,7 @@ Solicitud de ejemplo (datos ficticios para pruebas):
 
 ### Validación
 
+- `solicitud_id` es obligatorio y debe ser un UUID v4 canónico. Se aceptan mayúsculas y se normaliza a minúsculas. Identifica el intento de compra y permite reintentarlo sin duplicar el pedido.
 - `nombre`, `correo` y `telefono` son obligatorios. Se quitan espacios al inicio y al final; no se permiten caracteres de control.
 - Nombre: de 1 a 120 caracteres. Correo: hasta 254 caracteres, con validación básica de formato, no de existencia.
 - Teléfono: hasta 25 caracteres, de 7 a 15 dígitos; admite un `+` inicial, espacios, paréntesis y guiones.
@@ -164,6 +166,8 @@ Solicitud de ejemplo (datos ficticios para pruebas):
 - Límite del cuerpo: 64 KiB.
 
 ### Respuesta: `201 Created`
+
+La primera solicitud válida crea el pedido. Un reintento con la misma `solicitud_id` y el mismo contenido devuelve `200 OK` con el pedido existente, sin descontar stock otra vez.
 
 ```json
 {
@@ -185,7 +189,7 @@ Solicitud de ejemplo (datos ficticios para pruebas):
 ```
 
 - `id` es el número de pedido; no tiene por qué ser consecutivo sin huecos.
-- `clave_consulta` es un secreto aleatorio de 43 caracteres, entregado solo en esta confirmación. El texto entre `<...>` del ejemplo es un marcador, no una clave válida. Guardarlo junto al número de pedido sin registrarlo en logs. No es el identificador de idempotencia del paso 11.
+- `clave_consulta` es un secreto aleatorio de 43 caracteres, entregado en cada respuesta exitosa. Guardarlo junto al número de pedido sin registrarlo en logs. Cada reintento exitoso emite una clave nueva e invalida la anterior. No es el identificador de idempotencia.
 - Los detalles se devuelven ordenados por `producto_id`.
 - Los nombres y precios de compra se guardan en el detalle para conservar el histórico.
 - Se descuentan existencias y se guardan pedido y detalles en una sola transacción. Un conflicto o fallo antes del commit revierte todos los cambios.
@@ -226,10 +230,11 @@ Todos usan `{"error": {"codigo": "...", "mensaje": "..."}}`.
 | 404 | `PRODUCTO_NO_DISPONIBLE` | Quitar o revisar el producto inexistente/inactivo. Incluye `producto_id`. |
 | 409 | `PRECIO_CAMBIADO` | Actualizar el catálogo y pedir confirmación explícita. Incluye `producto_id` y `precio_centavos` vigente. |
 | 409 | `STOCK_INSUFICIENTE` | Ajustar cantidades. Incluye `producto_id` y `stock` observado. |
+| 409 | `SOLICITUD_REUTILIZADA` | La clave ya se usó con otro contenido. Generar una nueva. |
 | 413 | `SOLICITUD_DEMASIADO_GRANDE` | Reducir el cuerpo a 64 KiB como máximo. |
 | 415 | `JSON_REQUERIDO` | Enviar `Content-Type: application/json`. |
 | 422 | `DATOS_INVALIDOS` | Corregir los datos antes de confirmar. |
-| 503 | `PEDIDOS_NO_DISPONIBLES` | Mostrar error, sin reintentar automáticamente. |
+| 503 | `PEDIDOS_NO_DISPONIBLES` | Mostrar error y reintentar con la misma `solicitud_id` y el mismo contenido. |
 
 Ejemplo de precio cambiado:
 
@@ -244,17 +249,19 @@ Ejemplo de precio cambiado:
 }
 ```
 
-### Límite actual: reintentos
+### Idempotencia y reintentos
 
-**Este endpoint todavía no es idempotente (paso 11).** Reenviar una solicitud válida puede crear otro pedido y volver a descontar stock.
-
-Si se pierde la respuesta, hay timeout o falla la conexión durante el commit, el cliente no puede saber si el pedido quedó guardado. No vaciar el carrito ni reintentar automáticamente; mostrar que la confirmación es incierta. Deshabilitar el botón durante el envío ayuda, pero no sustituye la idempotencia.
-
-No considerar terminada la prueba de reintento sin duplicados de HU-02 hasta completar el paso 11.
+- `solicitud_id` se guarda con el pedido y tiene una restricción única en la base de datos.
+- Repetir la misma clave con el mismo contenido devuelve el pedido existente con `200`, sin crear otro ni descontar stock de nuevo.
+- Reutilizar la clave con otro contenido responde `409 SOLICITUD_REUTILIZADA` y no modifica nada.
+- Dos solicitudes simultáneas con la misma clave producen como máximo un pedido.
+- La clave queda libre si la solicitud falla antes del commit. Un reintento corregido con la misma clave puede completar la compra.
+- Si se pierde la respuesta o hay timeout, conservar la clave y el contenido, y reintentar exactamente igual. No vaciar el carrito ni cambiar datos antes de reintentar.
+- Generar una clave nueva si cambian productos, cantidades, precios o datos de contacto.
+- No registrar `solicitud_id` ni `clave_consulta` en logs.
 
 ## Fuera de alcance actual
 
 - Persistir el carrito en el backend, pagos, reservas y cancelaciones.
-- Reintentos idempotentes (paso 11).
 - Paginación y búsqueda del catálogo público.
 - Imágenes definitivas o almacenamiento de archivos en RDS.
