@@ -42,6 +42,8 @@ El diagrama de arquitectura con zonas de disponibilidad se agregará en `docs/ar
 
 Para ejecutar y probar el backend con base de datos, migraciones y catálogo de ejemplo, seguir [`app/README.md`](app/README.md).
 
+Para el catálogo, el carrito y el checkout local, seguir [`frontend/README.md`](frontend/README.md). El frontend se sirve en `http://localhost:8080` y consume la API en `http://localhost:8000`.
+
 El Docker Compose de la plantilla conserva este comando, pero el empaquetado de migraciones y los dos contenedores se completan en el paso 13:
 
 ```bash
@@ -53,4 +55,4 @@ El comando de despliegue en AWS quedará habilitado cuando la infraestructura de
 
 ## Estado
 
-El proyecto está en construcción. La tienda, la infraestructura definitiva, el pipeline, la URL demo y las evidencias se incorporarán progresivamente.
+El catálogo, el carrito y el checkout funcionan en local. La administración frontend, el empaquetado Docker, la infraestructura definitiva, el pipeline, la URL demo y las evidencias se incorporarán progresivamente.

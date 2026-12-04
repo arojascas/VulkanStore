@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Confirmar pedido | VulkanStore</title>
+  <meta name="description" content="Completa tus datos para confirmar el pedido y recogerlo en la facultad.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor cabecera__interior">
+      <a class="marca" href="index.html">VulkanStore</a>
+      <nav class="navegacion" aria-label="Principal">
+        <a href="index.html">Catálogo</a>
+        <a href="carrito.html">Carrito <span class="contador" data-contador-carrito hidden>0</span></a>
+      </nav>
+    </div>
+  </header>
+  <div id="avisos" class="avisos" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="contenido" class="pagina">
+    <div class="contenedor">
+      <header class="pagina__cabecera">
+        <h1>Confirmar pedido</h1>
+        <p>Déjanos tus datos para preparar la recogida.</p>
+      </header>
+
+      <div id="estado-checkout" class="estado-contenedor" aria-live="polite"></div>
+
+      <div class="checkout__layout">
+        <form id="form-checkout" class="formulario" novalidate>
+          <div id="pendiente" class="pendiente" hidden>
+            <p id="pendiente-texto"></p>
+            <div class="pendiente__acciones">
+              <button id="reintentar-pendiente" class="boton boton--secundario" type="button">Reintentar ahora</button>
+              <button id="descartar-pendiente" class="boton-texto" type="button">Descartar intento</button>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Datos de contacto</legend>
+            <div class="campo">
+              <label for="nombre">Nombre completo</label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required>
+            </div>
+            <div class="campo">
+              <label for="correo">Correo electrónico</label>
+              <input id="correo" name="correo" type="email" autocomplete="email" maxlength="254" inputmode="email" required>
+            </div>
+            <div class="campo">
+              <label for="telefono">Teléfono</label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="25" inputmode="tel" placeholder="+57 300 123 4567" required>
+            </div>
+            <p class="campo__ayuda">Usaremos estos datos solo para coordinar la recogida en la facultad.</p>
+          </fieldset>
+
+          <button id="boton-confirmar" class="boton boton--ancho" type="submit">Confirmar pedido</button>
+          <p id="estado-envio" class="estado-envio" role="status" aria-live="polite"></p>
+        </form>
+
+        <aside class="checkout__escenario" aria-labelledby="titulo-resumen-checkout">
+          <div class="resumen-vidrio">
+            <h2 id="titulo-resumen-checkout">Resumen</h2>
+            <ul id="resumen-items" class="resumen__items"></ul>
+            <dl class="resumen__totales">
+              <div>
+                <dt>Total</dt>
+                <dd id="resumen-total">$ 0</dd>
+              </div>
+            </dl>
+            <p class="resumen__nota">El pago y la recogida se coordinan en la facultad. No se procesan pagos en línea.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__interior">
+      <p><strong>VulkanStore</strong></p>
+      <p>GTN 2026-2, grupo 04. Catálogo de ejemplo para la demo.</p>
+    </div>
+  </footer>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/checkout.js"></script>
+</body>
+</html>

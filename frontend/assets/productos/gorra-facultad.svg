@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <rect width="800" height="1000" fill="#E9EDF1"/>
+  <path d="M220 620 Q400 280 580 620 L580 670 L220 670 Z" fill="#F6F8FA" stroke="#0E2A47" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M220 640 Q400 715 580 640" fill="none" stroke="#0E2A47" stroke-width="7"/>
+  <path d="M545 670 Q665 670 700 720 L545 720 Z" fill="#0E2A47"/>
+  <circle cx="400" cy="405" r="9" fill="#0E2A47"/>
+  <text x="400" y="900" text-anchor="middle" font-family="Public Sans, Arial, sans-serif" font-size="24" fill="#5C6B7A">Imagen de muestra</text>
+</svg>

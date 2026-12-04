@@ -1,0 +1,24 @@
+:root {
+  --azul: #0e2a47;
+  --azul-2: #163e63;
+  --azul-3: #1d4b73;
+  --blanco: #f6f8fa;
+  --papel: #ffffff;
+  --grafito: #1c2430;
+  --gris: #5c6b7a;
+  --linea: #d5dde5;
+  --acento: #1f7a8c;
+  --acento-oscuro: #145a68;
+  --exito: #1f7a4d;
+  --error: #a33a2b;
+  --aviso: #8a5a12;
+  --radio: 6px;
+  --radio-grande: 14px;
+  --sombra: 0 1px 2px rgba(28, 36, 48, 0.08);
+  --sombra-elevada: 0 20px 40px rgba(10, 32, 54, 0.18);
+  --fuente-titulo: "Fraunces", Georgia, "Times New Roman", serif;
+  --fuente-texto: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ancho: 1180px;
+  --espacio: clamp(1rem, 3vw, 2.5rem);
+  --transicion: 160ms ease;
+}
