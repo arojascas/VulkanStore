@@ -32,14 +32,20 @@ La URL de la API se configura en frontend/config.js. Para producción, cambiarla
 
 - El rol administrador gestiona productos y pedidos.
 - El rol bodega solo ve pedidos y los marca listos.
-- No hay registro público ni credenciales por defecto.
+- No hay registro público. El seed de demo crea admin/admin y bodega/bodega si no existen.
 
-Crear las cuentas por CLI, desde la raíz:
+El seed de productos y cuentas demo:
+
+    .\.venv\Scripts\python.exe -m flask --app app/src/app seed
+
+Las cuentas demo usan la misma palabra como contraseña. Son solo para local; no usarlas en producción. El seed no sobrescribe cuentas existentes.
+
+Para cuentas reales, crear por CLI, desde la raíz:
 
     .\.venv\Scripts\python.exe -m flask --app app/src/app crear-usuario --usuario admin.local --rol administrador
     .\.venv\Scripts\python.exe -m flask --app app/src/app crear-usuario --usuario bodega.local --rol bodega
 
-El comando pide la contraseña y confirmación. No se guarda en el repositorio.
+El comando pide una contraseña de 12 a 128 caracteres y confirmación. No se guarda en el repositorio.
 
 En local, el frontend corre en el puerto 8080 y la API en el 8000. El backend debe permitir el origen http://localhost:8080. Para que la cookie de sesión funcione por HTTP, el backend local debe usar SESSION_COOKIE_SECURE=false. El archivo app/.env.example ya incluye ese valor para desarrollo.
 
