@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Productos | Administración VulkanStore</title>
+  <meta name="description" content="Administración del catálogo de productos de VulkanStore.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-pagina="productos">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="admin-cabecera">
+    <div class="contenedor admin-cabecera__interior">
+      <a class="admin-marca" href="../index.html">VulkanStore</a>
+      <nav id="admin-nav" class="admin-nav" aria-label="Administración"></nav>
+      <div id="admin-sesion" class="admin-sesion"></div>
+    </div>
+  </header>
+  <div id="avisos" class="avisos" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="contenido" class="admin-main">
+    <div class="contenedor">
+      <div class="admin-cabecera-pagina">
+        <div>
+          <h1>Productos</h1>
+          <p>Gestiona el catálogo visible en la tienda.</p>
+        </div>
+        <button id="nuevo-producto" class="boton" type="button">Nuevo producto</button>
+      </div>
+
+      <div id="estado-productos" class="estado-contenedor" aria-live="polite"></div>
+      <div id="contenido-productos"></div>
+      <div id="paginacion-productos" class="paginacion"></div>
+    </div>
+  </main>
+
+  <dialog id="dialogo-producto" class="dialogo" aria-labelledby="titulo-dialogo-producto">
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-dialogo-producto">Nuevo producto</h2>
+      <button class="dialogo__cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <form id="form-producto" class="formulario" novalidate>
+      <div class="dialogo__cuerpo">
+        <div class="campo">
+          <label for="producto-nombre">Nombre</label>
+          <input id="producto-nombre" name="nombre" type="text" maxlength="120" required>
+        </div>
+        <div class="campo">
+          <label for="producto-descripcion">Descripción</label>
+          <textarea id="producto-descripcion" name="descripcion" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="campo">
+          <label for="producto-precio">Precio en COP</label>
+          <input id="producto-precio" name="precio_cop" type="number" min="0" step="1" required>
+        </div>
+        <div class="campo">
+          <label for="producto-stock">Stock</label>
+          <input id="producto-stock" name="stock" type="number" min="0" step="1" required>
+        </div>
+        <div class="campo">
+          <label for="producto-imagen">Imagen</label>
+          <input id="producto-imagen" name="imagen_url" type="text" maxlength="2048" placeholder="/assets/productos/polo-facultad.svg" required>
+          <p class="campo__ayuda">Ruta bajo /assets/productos/ o URL HTTPS. No se suben archivos aquí.</p>
+        </div>
+        <div class="campo campo--check">
+          <label for="producto-activo"><input id="producto-activo" name="activo" type="checkbox" checked> Producto activo</label>
+        </div>
+        <p id="error-producto" class="campo__error" role="alert"></p>
+      </div>
+      <div class="dialogo__acciones">
+        <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+        <button id="guardar-producto" class="boton" type="submit">Crear producto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../js/config.js"></script>
+  <script type="module" src="../js/admin-productos.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Pedidos | Administración VulkanStore</title>
+  <meta name="description" content="Administración de pedidos de VulkanStore.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-pagina="pedidos">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="admin-cabecera">
+    <div class="contenedor admin-cabecera__interior">
+      <a class="admin-marca" href="../index.html">VulkanStore</a>
+      <nav id="admin-nav" class="admin-nav" aria-label="Administración"></nav>
+      <div id="admin-sesion" class="admin-sesion"></div>
+    </div>
+  </header>
+  <div id="avisos" class="avisos" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="contenido" class="admin-main">
+    <div class="contenedor">
+      <div class="admin-cabecera-pagina">
+        <div>
+          <h1>Pedidos</h1>
+          <p>Revisa los pedidos y marca los que estén listos para recoger.</p>
+        </div>
+      </div>
+
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtro-estado">Estado</label>
+          <select id="filtro-estado" name="estado">
+            <option value="">Todos</option>
+            <option value="confirmado">Confirmado</option>
+            <option value="listo_para_recoger">Listo para recoger</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="estado-pedidos" class="estado-contenedor" aria-live="polite"></div>
+      <div id="contenido-pedidos"></div>
+      <div id="paginacion-pedidos" class="paginacion"></div>
+    </div>
+  </main>
+
+  <dialog id="dialogo-pedido" class="dialogo" aria-labelledby="titulo-dialogo-pedido">
+    <div class="dialogo__cabecera">
+      <h2 id="titulo-dialogo-pedido">Pedido</h2>
+      <button class="dialogo__cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="dialogo__cuerpo">
+      <div id="detalle-pedido-contenido"></div>
+      <p id="error-pedido" class="campo__error" role="alert"></p>
+    </div>
+    <div class="dialogo__acciones">
+      <button class="boton boton--secundario" type="button" data-cerrar>Cerrar</button>
+      <button id="marcar-listo" class="boton" type="button" hidden>Marcar listo para recoger</button>
+    </div>
+  </dialog>
+
+  <script src="../js/config.js"></script>
+  <script type="module" src="../js/admin-pedidos.js"></script>
+</body>
+</html>

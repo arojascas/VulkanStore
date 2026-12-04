@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Acceso del personal | VulkanStore</title>
+  <meta name="description" content="Acceso del personal autorizado a la administración de VulkanStore.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <main class="login-admin">
+    <div class="login-admin__contenido">
+      <a class="login-admin__marca" href="../index.html">VulkanStore</a>
+      <section class="login-admin__tarjeta" aria-labelledby="titulo-login">
+        <h1 id="titulo-login">Acceso del personal</h1>
+        <p>Ingresa con la cuenta creada por el administrador del sistema.</p>
+        <form id="form-login" class="formulario" novalidate>
+          <div class="campo">
+            <label for="login-usuario">Usuario</label>
+            <input id="login-usuario" name="usuario" type="text" autocomplete="username" maxlength="80" required>
+          </div>
+          <div class="campo">
+            <label for="login-contrasena">Contraseña</label>
+            <input id="login-contrasena" name="contrasena" type="password" autocomplete="current-password" maxlength="128" required>
+          </div>
+          <p id="login-error" class="login-admin__error" role="alert"></p>
+          <button id="login-boton" class="boton boton--ancho" type="submit">Iniciar sesión</button>
+        </form>
+      </section>
+      <p class="login-admin__volver"><a href="../index.html">Volver a la tienda</a></p>
+    </div>
+  </main>
+  <script src="../js/config.js"></script>
+  <script type="module" src="../js/admin-login.js"></script>
+</body>
+</html>
