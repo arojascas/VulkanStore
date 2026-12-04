@@ -1,0 +1,1 @@
+window.VULKANSTORE_API_URL = "";
