@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
-from sqlalchemy import event
 from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
@@ -32,9 +31,12 @@ def test_crear_pedido(client, app, pedido):
         ],
     }
     assert "cliente" not in respuesta.json
+    assert "solicitud_id" not in respuesta.json
     with app.app_context():
         guardado = db.session.get(Pedido, respuesta.json["id"])
         assert (guardado.nombre, guardado.correo, guardado.telefono) == tuple(pedido["cliente"].values())
+        assert guardado.solicitud_id == pedido["solicitud_id"]
+        assert len(guardado.huella_solicitud) == 64
         assert db.session.get(Producto, 1).stock == 10
         assert db.session.get(Producto, 5).stock == 37
         assert len(guardado.detalles) == 2
@@ -128,28 +130,37 @@ def test_guarda_precios_y_nombres_historicos(client, app, pedido):
         assert db.session.get(Pedido, respuesta.json["id"]).to_dict() == esperado
 
 
-def test_dos_compras_por_ultima_unidad(app, pedido):
+def test_dos_compras_por_ultima_unidad_secuencial(client, app, pedido, nueva_solicitud):
     with app.app_context():
         db.session.get(Producto, 1).stock = 1
         db.session.commit()
-        engine = db.engine
+    pedido["items"][0]["cantidad"] = 1
+    assert client.post("/api/v1/pedidos", json=pedido).status_code == 201
+    respuesta = client.post("/api/v1/pedidos", json=nueva_solicitud(pedido))
+    assert respuesta.status_code == 409
+    assert respuesta.json["error"]["codigo"] == "STOCK_INSUFICIENTE"
+    with app.app_context():
+        assert db.session.get(Producto, 1).stock == 0
+        assert db.session.scalar(db.select(db.func.count()).select_from(Pedido)) == 1
+
+
+def test_dos_compras_por_ultima_unidad_concurrente(app, pedido, nueva_solicitud):
+    if not app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+        pytest.skip("La concurrencia real se prueba en PostgreSQL.")
+    with app.app_context():
+        db.session.get(Producto, 1).stock = 1
+        db.session.commit()
     pedido["items"][0]["cantidad"] = 1
     barrera = Barrier(2)
 
-    def sincronizar(conexion, cursor, statement, parametros, contexto, executemany):
-        if statement.startswith("UPDATE productos"):
-            barrera.wait(timeout=10)
-
-    def comprar():
+    def comprar(_):
+        datos = nueva_solicitud(pedido)
+        barrera.wait(timeout=10)
         with app.test_client() as cliente:
-            return cliente.post("/api/v1/pedidos", json=pedido)
+            return cliente.post("/api/v1/pedidos", json=datos)
 
-    event.listen(engine, "before_cursor_execute", sincronizar)
-    try:
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            respuestas = list(executor.map(lambda _: comprar(), range(2)))
-    finally:
-        event.remove(engine, "before_cursor_execute", sincronizar)
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        respuestas = list(executor.map(comprar, range(2)))
     assert sorted(respuesta.status_code for respuesta in respuestas) == [201, 409]
     with app.app_context():
         assert db.session.get(Producto, 1).stock == 0

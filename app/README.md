@@ -31,16 +31,18 @@ En otra terminal:
 ```powershell
 Invoke-RestMethod http://localhost:8000/health
 Invoke-RestMethod http://localhost:8000/api/v1/productos
+$solicitudId = [guid]::NewGuid().ToString()
 $pedido = @{
+    solicitud_id = $solicitudId
     cliente = @{ nombre = 'Comprador de prueba'; correo = 'prueba@example.com'; telefono = '+57 3001234567' }
     items = @(@{ producto_id = 1; cantidad = 2; precio_centavos = 3500000 })
 } | ConvertTo-Json -Depth 4
 Invoke-RestMethod http://localhost:8000/api/v1/pedidos -Method Post -ContentType 'application/json' -Body $pedido
 ```
 
-Contrato completo y errores: [`docs/api.md`](../docs/api.md). La compra descuenta stock de verdad en la base local. Repetirla crea otro pedido: la idempotencia es el paso 11.
+Contrato completo y errores: [`docs/api.md`](../docs/api.md). La compra descuenta stock de verdad en la base local. Repetir exactamente el mismo `$pedido` con el mismo `$solicitudId` devuelve `200` con el pedido existente y no descuenta stock otra vez. Si cambias productos, cantidades o datos, genera un `$solicitudId` nuevo.
 
-La confirmación entrega `clave_consulta`. Guardarla con el ID del pedido y enviarla como `X-Pedido-Clave` a `GET /api/v1/pedidos/<id>/estado`. No enviarla en la URL ni registrarla en logs. La consulta solo devuelve estado y número de pedido.
+La confirmación entrega `clave_consulta`. Guardarla con el ID del pedido y enviarla como `X-Pedido-Clave` a `GET /api/v1/pedidos/<id>/estado`. No enviarla en la URL ni registrarla en logs. La consulta solo devuelve estado y número de pedido. Cada respuesta exitosa, incluido el reintento, entrega una clave nueva y la anterior deja de funcionar.
 
 ## Cuentas del personal
 
@@ -55,7 +57,9 @@ Después de migrar, crear las cuentas que necesite el equipo. No hay usuarios ni
 
 Contrato para login, cookie, CSRF, permisos, edición de productos y pedidos: [`docs/api-admin.md`](../docs/api-admin.md). Bodega solo ve pedidos y los marca listos; no gestiona productos.
 
-La migración del paso 9 conserva productos, pedidos y detalles existentes. Los productos anteriores comienzan con `version=1`; los pedidos anteriores no obtienen retroactivamente una clave pública de consulta. Esa limitación no impide que el personal los consulte autenticándose. No ejecutar downgrade en una BD con sesiones que se quieran conservar: elimina las cuentas, sesiones, versiones y claves incorporadas en este paso.
+La migración del paso 9 conserva productos, pedidos y detalles existentes. Los productos anteriores comienzan con `version=1`; los pedidos anteriores no obtienen retroactivamente una clave pública de consulta. Esa limitación no impide que el personal los consulte autenticándose. No ejecutar downgrade en una BD con sesiones que se quieran conservar: elimina las cuentas, sesiones, versiones y claves incorporadas en ese paso.
+
+La migración del paso 11 conserva los pedidos existentes. Esos pedidos quedan con `solicitud_id` nulo y no se pueden reintentar de forma idempotente; los nuevos sí.
 
 ## Pruebas
 
@@ -63,7 +67,7 @@ La migración del paso 9 conserva productos, pedidos y detalles existentes. Los 
 .\.venv\Scripts\python.exe -m pytest -c app/pytest.ini -q
 ```
 
-Por defecto cada prueba usa SQLite en un directorio temporal y ejecuta la migración inicial. Las pruebas no usan `DATABASE_URL` ni la base de desarrollo.
+Por defecto cada prueba usa SQLite en un directorio temporal y ejecuta la migración inicial. Las pruebas no usan `DATABASE_URL` ni la base de desarrollo. Las pruebas de concurrencia real se omiten en SQLite y se ejecutan en PostgreSQL.
 
 Para PostgreSQL, usar exclusivamente una base de pruebas y un usuario con permiso para crear esquemas:
 
@@ -73,7 +77,7 @@ $env:TEST_DATABASE_URL = 'postgresql+psycopg://usuario:clave@localhost:5432/vulk
 Remove-Item Env:TEST_DATABASE_URL
 ```
 
-Cada prueba crea un esquema `vulkanstore_test_<uuid>` y elimina solo ese esquema al terminar. Se prueban migraciones con datos previos, catálogo, seed, validaciones, stock concurrente, rollback, histórico, sesiones, CSRF, roles, edición versionada, consulta de estado y CORS.
+Cada prueba crea un esquema `vulkanstore_test_<uuid>` y elimina solo ese esquema al terminar. Se prueban migraciones con datos previos, catálogo, seed, validaciones, idempotencia, stock concurrente, rollback, histórico, sesiones, CSRF, roles, edición versionada, consulta de estado y CORS.
 
 ## Migraciones futuras
 
@@ -93,4 +97,4 @@ Revisar siempre la migración generada antes de aplicarla. No ejecutar `db downg
 - El Dockerfile actual conserva su arranque, pero todavía no empaqueta `migrations/` ni ejecuta migraciones. El catálogo requiere una BD inicializada; completar ese flujo en el paso 13 antes de desplegar.
 - La API de pedidos es pública y CORS no es autenticación ni protección contra abuso. No exponer este servidor local a Internet.
 - Usar solo datos ficticios en desarrollo y pruebas. Los datos reales de compradores deben ir al RDS cifrado del entorno definitivo.
-- No hay pagos, correos salientes, pantallas administrativas ni idempotencia. Autenticación y APIs administrativas sí están implementadas (paso 9).
+- No hay pagos, correos salientes ni pantallas administrativas. Autenticación, APIs administrativas e idempotencia del checkout sí están implementadas (pasos 9 y 11).

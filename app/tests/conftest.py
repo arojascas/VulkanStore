@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 from pathlib import Path
@@ -62,9 +63,19 @@ def catalogo(app):
 @pytest.fixture
 def pedido(catalogo):
     return {
+        "solicitud_id": str(uuid4()),
         "cliente": {"nombre": "Comprador de prueba", "correo": "prueba@example.com", "telefono": "+57 3001234567"},
         "items": [{"producto_id": 1, "cantidad": 2, "precio_centavos": 3500000}],
     }
+
+
+@pytest.fixture
+def nueva_solicitud():
+    def crear(datos):
+        copia = copy.deepcopy(datos)
+        copia["solicitud_id"] = str(uuid4())
+        return copia
+    return crear
 
 
 @pytest.fixture(scope="session")

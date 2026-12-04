@@ -110,7 +110,7 @@ Para desactivar: `{"version": 2, "activo": false}`. No existe borrado físico. L
 - `GET /admin/pedidos/1`: detalle de un pedido.
 - `PATCH /admin/pedidos/1/estado` con `{"estado":"listo_para_recoger"}`: única transición admitida, desde `confirmado`. Devuelve el pedido actualizado. Repetirla responde `409 TRANSICION_INVALIDA`; consultar el estado antes de reenviar.
 
-Las respuestas internas contienen el pedido del contrato público más `cliente: {nombre, correo, telefono}`. No muestran claves de consulta ni sus hashes. Cambiar el estado no modifica precios, cantidades o stock. La consulta pública del cliente está en [`api.md`](api.md#consultar-estado-del-pedido) y no devuelve contacto ni detalles.
+Las respuestas internas contienen el pedido del contrato público más `cliente: {nombre, correo, telefono}`. No muestran claves de consulta, sus hashes ni identificadores de idempotencia. Cambiar el estado no modifica precios, cantidades o stock. La consulta pública del cliente está en [`api.md`](api.md#consultar-estado-del-pedido) y no devuelve contacto ni detalles.
 
 ## Errores
 

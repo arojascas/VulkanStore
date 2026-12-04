@@ -78,6 +78,8 @@ def test_pedidos_bodega_y_cambio_de_estado(client, autenticar, pedido):
     assert listado["items"][0]["cliente"] == pedido["cliente"]
     assert "clave_consulta" not in listado["items"][0]
     assert "clave_consulta_hash" not in listado["items"][0]
+    assert "solicitud_id" not in listado["items"][0]
+    assert "huella_solicitud" not in listado["items"][0]
     ruta = f"/api/v1/admin/pedidos/{compra['id']}/estado"
     respuesta = client.patch(ruta, json={"estado": "listo_para_recoger"}, headers=headers)
     assert respuesta.status_code == 200
