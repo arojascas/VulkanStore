@@ -1,0 +1,14 @@
+Fecha de registro: 2026-12-05 00:32:13 -05:00
+Motor: SQLite
+Plataforma: win32
+Python: 3.12.16
+pytest: 9.2.0
+Comando: uv run --python 3.12 --with-requirements requirements-dev.txt pytest -q -rs tests/
+
+........................................................................ [ 41%]
+..........................................s..............s.............. [ 83%]
+............................                                             [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_idempotencia.py:117: La concurrencia real se prueba en PostgreSQL.
+SKIPPED [1] tests\test_pedidos.py:149: La concurrencia real se prueba en PostgreSQL.
+170 passed, 2 skipped in 154.37s (0:02:34)

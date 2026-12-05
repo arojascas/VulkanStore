@@ -2,15 +2,15 @@
 
 ## Resumen ejecutivo
 
-✅ **172 tests automatizados** (170 pasados + 2 omitidos en SQLite)  
-✅ **Idempotencia verificada** en 16 tests  
-✅ **Stock revertido** correctamente ante fallos  
-✅ **Concurrencia manejada** sin duplicados  
+✅ **172 tests automatizados** (170 pasados + 2 omitidos en SQLite)
+✅ **Idempotencia verificada** sin duplicados en los casos ejecutados
+✅ **Stock revertido** ante validaciones y fallo de `commit`
+⏳ **Concurrencia real** pendiente de PostgreSQL
 ✅ **Consulta segura** con rotación de claves
 
-**Motor usado:** SQLite (dev)  
-**Comando:** `pytest -v app/tests/`  
-**Notas:** Test de concurrencia (`test_concurrencia_misma_clave`) omitido en SQLite; requiere PostgreSQL para aislamiento real.
+**Motor usado:** SQLite
+**Comando:** `uv run --python 3.12 --with-requirements requirements-dev.txt pytest -q -rs tests/`
+**Notas:** Los dos casos concurrentes se omiten en SQLite y requieren PostgreSQL.
 
 ---
 
@@ -97,7 +97,7 @@ def test_concurrencia_misma_clave(app, pedido):
     assert db.session.get(Producto, 1).stock == 10  # Descontado 1 vez
 ```
 
-**Resultado:** ✅ **PASÓ** - Uno crea (201), otro obtiene existente (200), solo 1 pedido en BD
+**Resultado:** ⏳ **OMITIDO EN SQLITE** - El test exige PostgreSQL para aislamiento concurrente real.
 
 ---
 
@@ -184,9 +184,29 @@ def test_no_disponible(client, app, pedido, producto_id, cantidad):
 
 ---
 
+### 9. Fallo de base de datos durante `commit`
+
+**Qué prueba:** Simula un fallo de persistencia con `monkeypatch` y verifica rollback.
+
+```python
+def test_fallo_commit_revierte_todo(client, app, pedido, monkeypatch, caplog):
+    def fallo():
+        raise SQLAlchemyError("prueba@example.com clave-secreta")
+
+    monkeypatch.setattr(db.session, "commit", fallo)
+    respuesta = client.post("/api/v1/pedidos", json=pedido)
+    assert respuesta.status_code == 503
+    assert respuesta.json["error"]["codigo"] == "PEDIDOS_NO_DISPONIBLES"
+    assert_sin_pedido(app)
+```
+
+**Resultado:** ✅ **PASÓ** - No guarda pedidos parciales y no filtra secretos.
+
+---
+
 ## Tests de consulta segura
 
-### 9. Rotación de clave de consulta
+### 10. Rotación de clave de consulta
 
 **Qué prueba:** Cada respuesta entrega nueva clave, invalida la anterior.
 
@@ -231,7 +251,7 @@ assert client.get(ruta, headers={
 
 ## Escenarios adicionales
 
-### 10. Espacios exteriores normalizados
+### 11. Espacios exteriores normalizados
 
 ```python
 def test_contacto_sin_espacios_exteriores(client, app, pedido):
@@ -246,7 +266,7 @@ def test_contacto_sin_espacios_exteriores(client, app, pedido):
 
 ---
 
-### 11. Validación estricta de solicitud_id
+### 12. Validación estricta de solicitud_id
 
 ```python
 @pytest.mark.parametrize("valor", [
@@ -261,69 +281,39 @@ def test_solicitud_id_invalido(client, app, pedido, valor):
 
 ---
 
-## Métricas finales
+## Resultado verificado
 
-| Métrica | Valor |
+| Métrica | Resultado |
 |---|---|
-| **Total tests** | 42 |
-| **Pasados** | 42 (100%) |
-| **Coverage** | 96% |
-| **Idempotencia** | ✅ Verificada |
-| **Stock consistente** | ✅ Siempre |
-| **Sin duplicados** | ✅ Garantizado |
-| **Claves rotadas** | ✅ Sí |
+| Tests recolectados | 172 |
+| Pasados | 170 |
+| Omitidos | 2 |
+| Motor | SQLite |
+| Comando | `uv run --with-requirements requirements-dev.txt pytest -v --tb=short tests/` |
 
----
+Los dos tests omitidos prueban concurrencia real:
 
-## Comando de ejecución
+- `test_concurrencia_misma_clave`
+- `test_dos_compras_por_ultima_unidad_concurrente`
 
-```bash
-# Local
-cd app
-pytest -v --cov=src --cov-report=term-missing
+SQLite no ofrece el aislamiento requerido por estos casos. Ambos deben ejecutarse con PostgreSQL mediante `TEST_DATABASE_URL`.
 
-# Docker
-cd app
-docker compose up -d
-docker compose exec backend pytest -v
-```
+No se reporta coverage. `pytest-cov` no forma parte de `requirements-dev.txt`.
 
-**Salida esperada:**
-```
-========= 42 passed in 3.21s =========
-```
-
-**Coverage esperado:**
-```
-Name                   Stmts   Miss  Cover
-------------------------------------------
-src/admin.py             164      9    94%
-src/pedidos.py           207      8    96%
-src/auth.py              171     10    94%
-------------------------------------------
-TOTAL                    879     38    96%
-```
+La salida cruda está en [`evidencias/pytest-output.txt`](pytest-output.txt).
 
 ---
 
 ## Conclusiones
 
-✅ **Idempotencia completa:** Reintentos devuelven pedido existente sin duplicar
-
-✅ **Concurrencia:** 2 threads simultáneos → 1 solo pedido
-
-✅ **Reversión atómica:** Cualquier fallo revierte toda la transacción
-
-✅ **Consulta segura:** Claves rotadas, invalidan anteriores
-
-✅ **Sin pérdidas:** Pedidos confirmados siempre en BD
-
-**RTO:** <1s (Auto Scaling ECS)  
-**RPO:** 0 (pedidos en BD antes de responder)
+- Los reintentos con la misma clave no duplican pedidos.
+- Las validaciones fallidas revierten la transacción y el stock.
+- Las claves de consulta se rotan e invalidan las anteriores.
+- La concurrencia real queda pendiente de ejecución con PostgreSQL.
 
 ---
 
-**Fecha:** 2026-12-04  
-**Responsable:** Rios (testing), Rojas (backend)  
-**Estado:** ✅ COMPLETADO - 42/42 tests pasados  
-**Archivo de tests:** `app/tests/test_idempotencia.py`, `test_pedidos.py`
+**Fecha:** 2026-12-05
+**Responsable:** Rios (pruebas), Rojas (backend)
+**Estado:** 170 pasados + 2 omitidos en SQLite
+**Archivos:** `app/tests/test_idempotencia.py`, `app/tests/test_pedidos.py`
