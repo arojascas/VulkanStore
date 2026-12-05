@@ -1,0 +1,62 @@
+# Instrucciones para crear el diagrama en draw.io o Lucidchart
+
+## Componentes a dibujar:
+
+### Capa 1: Internet y usuarios
+- Nube con icono "Usuarios"
+- Flecha hacia abajo
+
+### Capa 2: CDN y Storage
+- CloudFront (icono naranja AWS)
+- S3 Bucket (icono verde AWS)
+- Conectar CloudFront → S3
+
+### Capa 3: Load Balancer
+- Application Load Balancer (icono morado AWS)
+- Conectar CloudFront → ALB (para API calls)
+
+### Capa 4: Dos rectángulos grandes (Availability Zones)
+
+#### Zona A (izquierda):
+- **Private Subnet A** (10.0.1.0/24)
+  - ECS Fargate Task 1 (icono contenedor)
+  - Flecha hacia abajo
+- **RDS Subnet A** (10.0.11.0/24)
+  - RDS Primary (icono base de datos)
+  
+#### Zona B (derecha):
+- **Private Subnet B** (10.0.2.0/24)
+  - ECS Fargate Task 2 (icono contenedor)
+  - Flecha hacia abajo
+- **RDS Subnet B** (10.0.12.0/24)
+  - RDS Standby (icono base de datos con símbolo réplica)
+
+#### Conexiones entre zonas:
+- ALB distribuye tráfico a ambos Tasks ECS
+- RDS Primary ↔ RDS Standby (replicación síncrona)
+- Ambos Tasks conectan a RDS Primary
+
+### Capa 5: Servicios compartidos (abajo)
+- CloudWatch Logs
+- Secrets Manager
+- IAM Roles
+- KMS
+
+## Colores recomendados:
+- Azul: Componentes de red (ALB, VPC)
+- Verde: Almacenamiento (S3, RDS)
+- Naranja: Compute (ECS Fargate)
+- Morado: Seguridad (IAM, KMS, Secrets Manager)
+- Gris claro: Zonas de disponibilidad (fondo)
+
+## Etiquetas importantes:
+- "us-east-1a" en Zona A
+- "us-east-1b" en Zona B
+- "HTTPS/SSL" en conexión ALB
+- "Cifrado en reposo" en RDS
+- "Auto Scaling" cerca de ECS
+
+## Exportar como:
+- PNG: `docs/arquitectura.png` (1920x1080px mínimo)
+- Título: "VulkanStore - Arquitectura Multi-AZ"
+- Incluir leyenda con iconos
