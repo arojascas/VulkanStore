@@ -1,62 +1,138 @@
-# Instrucciones para crear el diagrama en draw.io o Lucidchart
+# Instrucciones para crear el diagrama en draw.io
 
-## Componentes a dibujar:
+## Estructura completa (de arriba hacia abajo)
 
-### Capa 1: Internet y usuarios
-- Nube con icono "Usuarios"
-- Flecha hacia abajo
+### 1. Internet y Usuarios
+```
+┌─────────────────┐
+│   👥 Usuarios   │ (Nube/Internet)
+└────────┬────────┘
+         │ HTTPS
+```
 
-### Capa 2: CDN y Storage
-- CloudFront (icono naranja AWS)
-- S3 Bucket (icono verde AWS)
-- Conectar CloudFront → S3
+### 2. VPC (rectángulo grande contenedor - 10.0.0.0/16)
 
-### Capa 3: Load Balancer
-- Application Load Balancer (icono morado AWS)
-- Conectar CloudFront → ALB (para API calls)
+#### 2.1. Internet Gateway (arriba, dentro del VPC)
+```
+┌──────────────────┐
+│ Internet Gateway │ (icono puerta AWS)
+└────────┬─────────┘
+```
 
-### Capa 4: Dos rectángulos grandes (Availability Zones)
+#### 2.2. Dos Availability Zones (rectángulos verticales lado a lado)
 
-#### Zona A (izquierda):
-- **Private Subnet A** (10.0.1.0/24)
-  - ECS Fargate Task 1 (icono contenedor)
-  - Flecha hacia abajo
-- **RDS Subnet A** (10.0.11.0/24)
-  - RDS Primary (icono base de datos)
-  
-#### Zona B (derecha):
-- **Private Subnet B** (10.0.2.0/24)
-  - ECS Fargate Task 2 (icono contenedor)
-  - Flecha hacia abajo
-- **RDS Subnet B** (10.0.12.0/24)
-  - RDS Standby (icono base de datos con símbolo réplica)
+##### AZ A (us-east-1a) - Izquierda:
 
-#### Conexiones entre zonas:
-- ALB distribuye tráfico a ambos Tasks ECS
-- RDS Primary ↔ RDS Standby (replicación síncrona)
-- Ambos Tasks conectan a RDS Primary
+**Public Subnet A (10.0.0.0/24)** - arriba
+- NAT Gateway A (icono NAT)
+- Conectar: Internet Gateway → NAT Gateway
 
-### Capa 5: Servicios compartidos (abajo)
-- CloudWatch Logs
-- Secrets Manager
-- IAM Roles
-- KMS
+**Private Subnet A (10.0.1.0/24)** - medio
+- ECS Fargate Task 1 (icono contenedor Docker)
+- Conectar: ALB → Task 1
+- Conectar: Task 1 → NAT Gateway (internet saliente)
 
-## Colores recomendados:
-- Azul: Componentes de red (ALB, VPC)
-- Verde: Almacenamiento (S3, RDS)
-- Naranja: Compute (ECS Fargate)
-- Morado: Seguridad (IAM, KMS, Secrets Manager)
-- Gris claro: Zonas de disponibilidad (fondo)
+**RDS Subnet A (10.0.11.0/24)** - abajo
+- RDS Primary (icono DB con "P")
+- Conectar: Task 1 → RDS Primary
 
-## Etiquetas importantes:
-- "us-east-1a" en Zona A
-- "us-east-1b" en Zona B
-- "HTTPS/SSL" en conexión ALB
-- "Cifrado en reposo" en RDS
-- "Auto Scaling" cerca de ECS
+##### AZ B (us-east-1b) - Derecha:
 
-## Exportar como:
-- PNG: `docs/arquitectura.png` (1920x1080px mínimo)
-- Título: "VulkanStore - Arquitectura Multi-AZ"
-- Incluir leyenda con iconos
+**Public Subnet B (10.0.2.0/24)** - arriba
+- NAT Gateway B (icono NAT)
+- Conectar: Internet Gateway → NAT Gateway
+
+**Private Subnet B (10.0.3.0/24)** - medio
+- ECS Fargate Task 2 (icono contenedor Docker)
+- Conectar: ALB → Task 2
+- Conectar: Task 2 → NAT Gateway (internet saliente)
+
+**RDS Subnet B (10.0.12.0/24)** - abajo
+- RDS Standby (icono DB con "S" o réplica)
+- Conectar: Task 2 → RDS Primary (no al Standby)
+
+#### 2.3. Application Load Balancer (horizontal, cruza ambas AZ)
+- ALB span en ambas Public Subnets
+- Conectar: Internet Gateway → ALB
+- Conectar: ALB → Task 1 y Task 2 (health checks)
+
+### 3. Fuera del VPC (lado derecho)
+
+**S3 + CloudFront**
+- S3 Bucket (privado, icono verde)
+- CloudFront Distribution (icono naranja)
+- Conectar: CloudFront → S3 (con OAC)
+- Conectar: Usuarios → CloudFront (contenido estático)
+
+**Servicios AWS**
+- CloudWatch Logs (desde Tasks)
+- Secrets Manager (desde Tasks)
+- ECR (desde Tasks - pull de imágenes)
+- KMS (cifrado)
+- IAM Roles (permisos)
+
+### 4. Conexiones clave
+
+**Replicación RDS:**
+- RDS Primary ↔ RDS Standby (línea gruesa con "sync")
+
+**Auto Scaling:**
+- Recuadro punteado alrededor de Tasks con etiqueta "Auto Scaling Group"
+
+**Cifrado:**
+- Candado en conexión ALB ↔ Usuarios
+- Candado en RDS (en reposo)
+
+## Paso a paso en draw.io
+
+1. **Nuevo diagrama:** AWS Architecture
+2. **Buscar iconos:** "AWS VPC", "AWS ECS", "AWS RDS", "AWS ALB", "AWS NAT"
+3. **Rectángulo VPC:** Fondo gris claro, borde azul, 10.0.0.0/16
+4. **Internet Gateway:** Arriba pegado al borde del VPC
+5. **Dos rectángulos AZ:** Dividir VPC en 2 columnas verticales (us-east-1a | us-east-1b)
+6. **Subnets en cada AZ:**
+   - Public (arriba, fondo verde claro) → NAT Gateway
+   - Private (medio, fondo azul claro) → ECS Task
+   - RDS (abajo, fondo naranja claro) → Base de datos
+7. **ALB:** Rectángulo horizontal que cruza ambas AZ a nivel de Public Subnets
+8. **S3 + CloudFront:** Fuera del VPC, lado derecho
+9. **Flechas:**
+   - Usuarios → ALB (roja, HTTPS)
+   - Usuarios → CloudFront (roja, HTTPS)
+   - ALB → Tasks (azul)
+   - Tasks → NAT (verde, salida internet)
+   - Tasks → RDS Primary (naranja)
+   - IGW → NAT (negro)
+   - RDS Primary ↔ Standby (morado, bidireccional)
+
+## Etiquetas importantes
+
+- Título: **VulkanStore - Arquitectura 2-AZ (Single-AZ en demo)**
+- En Tasks: "Auto Scaling (1-4 tasks)"
+- En RDS: "db.t3.micro, 10 GB, backups diarios"
+- En ALB: "Health checks /health cada 30s"
+- En NAT: "(Solo si requiere internet - opcional en demo)"
+- Leyenda abajo: Subnets públicas (verde), privadas (azul), datos (naranja)
+
+## Colores AWS estándar
+
+- VPC: gris #F0F0F0
+- Public subnet: verde claro #E8F5E9
+- Private subnet: azul claro #E3F2FD
+- RDS subnet: naranja claro #FFF3E0
+- ALB: morado #CE93D8
+- ECS: naranja #FF9800
+- RDS: azul oscuro #1976D2
+- S3: verde #4CAF50
+- CloudFront: naranja #FF5722
+
+## Exportar
+
+- **Formato:** PNG
+- **Resolución:** 1920x1080px mínimo (300 DPI para imprimir)
+- **Nombre:** `docs/arquitectura.png`
+- **Incluir:** Leyenda, fecha, versión 1.0
+
+## Nota importante
+
+El diagrama muestra la arquitectura Multi-AZ ideal. En el README/costos aclarar que **la demo usará Single-AZ** por presupuesto (USD 19.72 vs USD 65+ Multi-AZ).
