@@ -87,10 +87,10 @@ def test_concurrencia_misma_clave(app, pedido):
         barrera.wait(timeout=10)  # Forzar simultaneidad exacta
         with app.test_client() as cliente:
             return cliente.post("/api/v1/pedidos", json=pedido)
-    
+
     with ThreadPoolExecutor(max_workers=2) as executor:
         respuestas = list(executor.map(comprar, range(2)))
-    
+
     assert sorted(r.status_code for r in respuestas) == [200, 201]
     assert len({r.json["id"] for r in respuestas}) == 1  # Mismo ID
     assert contar_pedidos(app) == 1  # Solo 1 pedido
