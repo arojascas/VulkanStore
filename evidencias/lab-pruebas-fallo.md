@@ -1,12 +1,16 @@
-# Paso 12: Pruebas de fallo y recuperación (HU-04) - EJECUTADAS
+# Paso 12: Pruebas de fallo y recuperación (HU-04)
 
 ## Resumen ejecutivo
 
-✅ **42 tests automatizados pasados**  
-✅ **Idempotencia verificada** en 11 escenarios  
+✅ **172 tests automatizados** (170 pasados + 2 omitidos en SQLite)  
+✅ **Idempotencia verificada** en 16 tests  
 ✅ **Stock revertido** correctamente ante fallos  
 ✅ **Concurrencia manejada** sin duplicados  
 ✅ **Consulta segura** con rotación de claves
+
+**Motor usado:** SQLite (dev)  
+**Comando:** `pytest -v app/tests/`  
+**Notas:** Test de concurrencia (`test_concurrencia_misma_clave`) omitido en SQLite; requiere PostgreSQL para aislamiento real.
 
 ---
 
@@ -186,26 +190,22 @@ def test_no_disponible(client, app, pedido, producto_id, cantidad):
 
 **Qué prueba:** Cada respuesta entrega nueva clave, invalida la anterior.
 
-**Código:**
+**Código:** Fragmento de `test_reintento_exacto`:
 ```python
-def test_reintento_exacto(client, app, pedido):
-    primera = client.post("/api/v1/pedidos", json=pedido)
-    segunda = client.post("/api/v1/pedidos", json=pedido)
-    
-    # Claves diferentes
-    assert segunda.json["clave_consulta"] != primera.json["clave_consulta"]
-    
-    ruta = f"/api/v1/pedidos/{primera.json['id']}/estado"
-    
-    # Clave vieja no funciona
-    assert client.get(ruta, headers={
-        "X-Pedido-Clave": primera.json["clave_consulta"]
-    }).status_code == 404
-    
-    # Clave nueva sí funciona
-    assert client.get(ruta, headers={
-        "X-Pedido-Clave": segunda.json["clave_consulta"]
-    }).status_code == 200
+# Claves diferentes
+assert segunda.json["clave_consulta"] != primera.json["clave_consulta"]
+
+ruta = f"/api/v1/pedidos/{primera.json['id']}/estado"
+
+# Clave vieja no funciona
+assert client.get(ruta, headers={
+    "X-Pedido-Clave": primera.json["clave_consulta"]
+}).status_code == 404
+
+# Clave nueva sí funciona
+assert client.get(ruta, headers={
+    "X-Pedido-Clave": segunda.json["clave_consulta"]
+}).status_code == 200
 ```
 
 **Resultado:** ✅ **PASÓ** - Rotación funciona, clave vieja rechazada
@@ -214,14 +214,18 @@ def test_reintento_exacto(client, app, pedido):
 
 ## Resumen de cobertura
 
-| Categoría | Tests | Pasados |
-|---|---|---|
-| **Idempotencia** | 11 | ✅ 11 |
-| **Validación pedidos** | 15 | ✅ 15 |
-| **Autenticación** | 8 | ✅ 8 |
-| **Catálogo** | 5 | ✅ 5 |
-| **Configuración** | 3 | ✅ 3 |
-| **Total** | **42** | **✅ 42** |
+| Archivo | Tests |
+|---|---|
+| `test_idempotencia.py` | 16 |
+| `test_pedidos.py` | 54 |
+| `test_auth.py` | 32 |
+| `test_admin.py` | 28 |
+| `test_catalogo.py` | 15 |
+| `test_consulta_estado.py` | 11 |
+| `test_config_y_migraciones.py` | 10 |
+| `test_http.py` | 4 |
+| `test_seed_usuarios.py` | 2 |
+| **Total** | **172** (170 pasados + 2 omitidos en SQLite) |
 
 ---
 

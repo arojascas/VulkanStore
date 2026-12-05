@@ -1,9 +1,13 @@
-# Lab 03: Evidencia Docker
+# Lab 03: Evidencia Docker (Pendiente - ejecución en EC2)
 
 ## Objetivo
-Documentar imágenes, Compose, dos contenedores, health checks y contenedor de prueba en EC2.
+Documentar imágenes, Compose, dos contenedores, health checks. Ejecución real pendiente de infraestructura en EC2.
 
-## Imágenes construidas
+## Estado
+✅ Documentación de servicios  
+⏳ Capturas en EC2 pendientes (requiere paso 17-19: CloudFormation, ECS, RDS)
+
+---
 
 ### 1. Backend (Python + Flask)
 
@@ -187,14 +191,14 @@ curl http://localhost:8080/health
 ### 2. Catálogo
 
 ```bash
-curl http://localhost:8080/api/productos | jq '.total'
+curl http://localhost:8080/api/v1/productos | jq '.total'
 # 5 (productos del seed)
 ```
 
 ### 3. Crear pedido
 
 ```bash
-curl -X POST http://localhost:8080/api/pedidos \
+curl -X POST http://localhost:8080/api/v1/pedidos \
   -H "Content-Type: application/json" \
   -d '{
     "solicitud_id": "550e8400-e29b-41d4-a716-446655440000",
