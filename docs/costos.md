@@ -1,62 +1,63 @@
 # Costos (FinOps)
 
-## Estimación mensual (Lab 01)
+## Escenario presupuestado
 
-| Concepto | Recurso | Cantidad | Precio unitario | Subtotal (USD/mes) |
-|---|---|---|---|---|
-| **Compute** | ECS Fargate (0.25 vCPU, 0.5 GB) | ~200 horas/mes | $0.04048/vCPU-hr + $0.004445/GB-hr | $2.47 |
-| **Base de datos** | RDS PostgreSQL db.t3.micro (2 vCPU, 1 GB) Single-AZ | 730 horas/mes | $0.018/hora | $13.14 |
-| **Almacenamiento RDS** | Almacenamiento gp2 | 20 GB | $0.115/GB-mes | $2.30 |
-| **Storage** | S3 Standard | 5 GB | $0.023/GB-mes | $0.12 |
-| **CDN** | CloudFront | 10 GB transferencia | $0.085/GB (primeros 10 TB) | $0.85 |
-| **Red** | Application Load Balancer | 730 horas + 1 GB procesado | $0.0225/hr + $0.008/GB | $16.43 |
-| **Otros** | CloudWatch Logs, backups | Estimado | - | $1.00 |
-| | | | **TOTAL ESTIMADO** | **$36.31** |
+La estimación corresponde a una **demo temporal**, no a un servicio estable.
 
-## Comparación con presupuesto
+- Región: `us-east-1`.
+- Stack activo: 200 horas al mes.
+- Una task Fargate: 0.25 vCPU y 0.5 GB.
+- RDS PostgreSQL `db.t3.micro` Single-AZ.
+- ALB creado y borrado junto con el stack.
+- Sin NAT Gateway: la task usa IP pública y solo acepta tráfico del Security Group del ALB.
+- S3, CloudFront y almacenamiento RDS permanecen durante el mes.
+- AWS Academy no permite Reserved Instances.
 
-| Item | Valor |
-|---|---|
-| Presupuesto objetivo | USD 20.00 |
-| Estimación inicial | USD 36.31 |
-| **Diferencia** | **+USD 16.31 (82% sobre presupuesto)** |
+El ALB no se puede pausar. Las 200 horas exigen borrar el stack cuando termina cada sesión, como pide el Lab 05.
 
-## Optimizaciones propuestas para cumplir USD 20
+## Estimación mensual de la demo
 
-| # | Optimización | Ahorro estimado | Riesgo |
-|---|---|---|---|
-| 1 | Usar RDS Reserved Instance 1 año (sin pago inicial) | -$3.72/mes (28% menos) | Ninguno - compromiso 1 año |
-| 2 | Reducir ALB: usar un solo listener HTTP + reglas | -$8.00/mes aprox | Ninguno - suficiente para lab |
-| 3 | Reducir storage RDS a 10 GB | -$1.15/mes | Bajo - suficiente para demo |
-| 4 | Limitar logs CloudWatch (retención 7 días) | -$0.50/mes | Bajo - suficiente para debug |
-| 5 | Fargate Spot para tareas no críticas | -$1.00/mes (20-30% descuento) | Medio - puede interrumpirse |
-| | | **TOTAL AHORRO** | **-$14.37/mes** |
-| | | **NUEVO ESTIMADO** | **$21.94/mes** |
+| Recurso | Cálculo | USD/mes |
+|---|---:|---:|
+| ECS Fargate | 200 h × (0.25 × $0.04048 + 0.5 × $0.004445) | $2.47 |
+| RDS `db.t3.micro` Single-AZ | 200 h × $0.018 | $3.60 |
+| RDS gp2 | 10 GB × $0.115 | $1.15 |
+| Application Load Balancer | 200 h × $0.0225 + 1 GB × $0.008 | $4.51 |
+| S3 Standard | 5 GB × $0.023 | $0.12 |
+| CloudFront | 10 GB × $0.085 | $0.85 |
+| CloudWatch Logs | Estimado, retención de 7 días | $0.50 |
+| NAT Gateway | No usado en la demo | $0.00 |
+| **Total** |  | **$13.20** |
 
-**Ajuste adicional:** reducir horas de operación a 16h/día en desarrollo (apagar por las noches) → ahorro adicional de ~$2.50/mes → **$19.44/mes** ✅
+## Peso por grupo
 
-## Desglose por servicio (optimizado)
+| Grupo | USD/mes | Porcentaje |
+|---|---:|---:|
+| RDS, incluido almacenamiento | $4.75 | 36.0% |
+| ALB | $4.51 | 34.2% |
+| ECS Fargate | $2.47 | 18.7% |
+| S3 y CloudFront | $0.97 | 7.3% |
+| CloudWatch | $0.50 | 3.8% |
+| **Total** | **$13.20** | **100.0%** |
 
-| Concepto | Estimado (USD/mes) | Real (USD/mes) | Diferencia y causa |
-|---|---|---|---|
-| ECS Fargate | $1.65 | - | - |
-| RDS PostgreSQL | $6.60 | - | - |
-| S3 + CloudFront | $0.97 | - | - |
-| ALB | $8.43 | - | - |
-| Otros (logs, backups) | $1.75 | - | - |
-| **TOTAL** | **$19.40** | **Pendiente** | **- 3% bajo presupuesto** |
+## Comparación con el presupuesto
 
-**Optimizaciones aplicadas:**
-- Reserved Instance RDS 1 año sin pago inicial (28% descuento)
-- Almacenamiento RDS reducido a 10 GB
-- ALB simplificado con un solo listener
-- CloudWatch Logs con retención 7 días
-- Operación 16h/día en desarrollo (apagar en la noche)
-- Fargate Spot para tareas de procesamiento asíncrono
+| Concepto | Valor |
+|---|---:|
+| Presupuesto | $20.00 |
+| Demo temporal | $13.20 |
+| Margen | $6.80 |
 
-**Presupuesto objetivo del enunciado:** USD 20.00/mes
+## Diseño objetivo fuera del presupuesto
 
-**Herramientas usadas:**
-- [AWS Pricing Calculator](https://calculator.aws)
-- Precios verificados: 2026-12-03
-- Región: us-east-1 (N. Virginia)
+El diseño objetivo usa dos AZ, dos tasks, RDS Multi-AZ y salida privada mediante NAT o VPC endpoints. Ese diseño supera el presupuesto académico y no forma parte de la estimación de $13.20.
+
+## Control de costo
+
+1. Crear el stack solo para pruebas y demostraciones.
+2. Borrar ALB, ECS y RDS al terminar.
+3. Conservar solo evidencias y recursos estáticos necesarios.
+4. Mantener logs durante siete días.
+5. Comparar esta estimación con AWS Cost Explorer en el paso 26.
+
+**Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-03.
