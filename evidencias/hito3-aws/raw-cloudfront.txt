@@ -1,0 +1,2 @@
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListDistributions operation: User: arn:aws:sts::922140362944:assumed-role/voclabs/user5412645=arojascas@unal.edu.co is not authorized to perform: cloudfront:ListDistributions because no identity-based policy allows the cloudfront:ListDistributions action

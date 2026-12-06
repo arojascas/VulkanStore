@@ -1,0 +1,17 @@
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Sun, 06 Dec 2026 06:29:55 GMT
+Content-Type: text/html;charset=utf-8
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+Reporting-Endpoints: content-security-policy: http://54.211.164.58/content-security-policy-reporting-endpoint/d_LGkPBurBr6rQN7RvpLXEAt6THwtdUoRUFIGioiges=:YW5vbnltb3Vz:aHVkc29uLm1vZGVsLkh1ZHNvbg==:bG9naW4=
+Content-Security-Policy-Report-Only: base-uri 'none'; default-src 'self'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; script-src 'report-sample' 'self' usage.jenkins.io; style-src 'report-sample' 'self' 'unsafe-inline'; report-to content-security-policy; report-uri http://54.211.164.58/content-security-policy-reporting-endpoint/d_LGkPBurBr6rQN7RvpLXEAt6THwtdUoRUFIGioiges=:YW5vbnltb3Vz:aHVkc29uLm1vZGVsLkh1ZHNvbg==:bG9naW4=
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Cache-Control: no-cache,no-store,must-revalidate
+X-Hudson: 1.395
+X-Jenkins: 2.580.3
+X-Jenkins-Session: 17ed6f31
+X-Frame-Options: sameorigin
+X-Instance-Identity: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt7U+TjffQbp85Eyk8DRIQf8CHG26pN4xeBprVG4EaU/AkEWwBgCBNIssBdV3KzEFy1l5hU0huI57dUI/mOXUT2+XUgYGP/ki4zlRTpP9a3/E1fT6AlG0xKRip0zEG/kEN5yCjlLmvEvPr31V5gI/CSPjaO8jFWw+Mdx8s8ph3FHk904VaLTrpDjVV/3UbrEf+dEZDgt4TBlPpyLlarfQe31IMzgGd+o3d+OF3x5ULn3zugHJlp7SYugdoAUN5paMDhFnoG+sRNMbL72mGyLOIwQpRjDhTKZpEpp9n2iGA+YDlgvuhI8vMuglGTTiWYnCNIsDhSeq+EqEOiPCIopjpwIDAQAB
+Set-Cookie: JSESSIONID.23084885=node01n83j5m4mvzlcm65tz3d0zgoe6.node0; Path=/; HttpOnly; SameSite=Lax
+

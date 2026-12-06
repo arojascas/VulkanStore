@@ -1,0 +1,35 @@
+HTTP/1.1 200 OK
+Date: Sun, 06 Dec 2026 06:15:38 GMT
+Content-Type: text/html
+Content-Length: 3050
+Connection: keep-alive
+Server: nginx
+Last-Modified: Fri, 04 Dec 2026 05:45:05 GMT
+ETag: "6b125361-bea"
+X-Content-Type-Options: nosniff
+Accept-Ranges: bytes
+
+<!doctype html>
+<html lang="es">
+<head>
+  <title>Catálogo | VulkanStore</title>
+  <meta name="description" content="Polos, gorras y stickers de la facultad. Pide en línea y recoge en el campus.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2A47">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230E2A47'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+HTTP/1.1 200 OK
+Date: Sun, 06 Dec 2026 06:15:38 GMT
+Content-Type: application/json
+Content-Length: 1066
+Connection: keep-alive
+Server: gunicorn
+Cache-Control: no-store
+Referrer-Policy: no-referrer
+
+{"items":[{"descripcion":"Polo de algod\u00f3n con el logo institucional.","disponible":true,"id":1,"imagen_url":"/assets/productos/polo-facultad.svg","moneda":"COP","nombre":"Polo Facultad","precio_centavos":3500000,"stock":12},{"descripcion":"Polo de edici\u00f3n VulkanStore.","disponible":true,"id":2,"imagen_url":"/assets/productos/polo-vulkan.svg","moneda":"COP","nombre":"Polo Vulkan","precio_centavos":3800000,"stock":8},{"descripcion":"Gorra ajustable con el logo institucional.","disponible":true,"id":3,"imagen_url":"/assets/productos/gorra-facultad.svg","moneda":"COP","nombre":"Gorra Facultad","precio_centavos":2500000,"stock":10},{"descripcion":"Gorra de edici\u00f3n VulkanStore.","disponible":false,"id":4,"imagen_url":"/assets/productos/gorra-vulkan.svg","moneda":"COP","nombre":"Gorra Vulkan","precio_centavos":2600000,"stock":0},{"descripcion":"Paquete de stickers institucionales.","disponible":true,"id":5,"imagen_url":"/assets/productos/stickers.svg","moneda":"COP","nombre":"Pack de Stickers","precio_centavos":500000,"stock":40}],"total":5}

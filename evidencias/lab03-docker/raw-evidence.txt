@@ -1,0 +1,99 @@
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+Linux ip-10-0-0-59 6.1.0-57-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.192-3 (2026-11-26) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+=== docker images ===
+app_frontend:latest 48.4MB
+app_backend:latest 170MB
+python:3.12-slim 119MB
+nginx:1.27-alpine 48.2MB
+
+=== docker compose ps ===
+     Name                   Command                  State                        Ports                  
+---------------------------------------------------------------------------------------------------------
+app_backend_1    ./entrypoint.sh                  Up (healthy)   0.0.0.0:8000->8000/tcp,:::8000->8000/tcp
+app_frontend_1   /docker-entrypoint.sh ngin ...   Up (healthy)   0.0.0.0:8080->80/tcp,:::8080->80/tcp    
+
+=== backend logs (migracion y seed) ===
+Attaching to app_backend_1
+[36mbackend_1   |[0m INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+[36mbackend_1   |[0m INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+[36mbackend_1   |[0m INFO  [alembic.runtime.migration] Running upgrade  -> e93220ac9fe3, crear productos pedidos y detalles
+[36mbackend_1   |[0m INFO  [alembic.runtime.migration] Running upgrade e93220ac9fe3 -> d94f949aad02, Agregar usuarios, sesiones y consulta segura de pedidos.
+[36mbackend_1   |[0m INFO  [alembic.runtime.migration] Running upgrade d94f949aad02 -> a4f2d9627217, Agregar idempotencia a pedidos.
+[36mbackend_1   |[0m Productos agregados: 5
+[36mbackend_1   |[0m Usuarios demo agregados: 2
+[36mbackend_1   |[0m [2026-12-06 05:54:41 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[36mbackend_1   |[0m [2026-12-06 05:54:41 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[36mbackend_1   |[0m [2026-12-06 05:54:41 +0000] [1] [INFO] Using worker: sync
+[36mbackend_1   |[0m [2026-12-06 05:54:41 +0000] [10] [INFO] Booting worker with pid: 10
+[36mbackend_1   |[0m [2026-12-06 05:54:41 +0000] [11] [INFO] Booting worker with pid: 11
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:54:47 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:54:58 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 172.18.0.3 - - [06/Dec/2026:05:55:07 +0000] "GET /api/v1/productos HTTP/1.1" 200 1066 "-" "curl/8.14.1"
+[36mbackend_1   |[0m 172.18.0.3 - - [06/Dec/2026:05:55:07 +0000] "GET /api/v1/productos HTTP/1.1" 200 1066 "-" "curl/8.14.1"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:55:08 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:55:19 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:55:29 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 172.18.0.3 - - [06/Dec/2026:05:55:37 +0000] "GET /api/v1/productos HTTP/1.1" 200 1066 "http://54.164.157.34:8080/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:55:39 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:55:50 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+[36mbackend_1   |[0m 127.0.0.1 - - [06/Dec/2026:05:56:00 +0000] "GET /health HTTP/1.1" 200 48 "-" "Python-urllib/3.12"
+
+=== health backend ===
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Sun, 06 Dec 2026 05:56:05 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 48
+
+{"service":"vulkanstore-backend","status":"ok"}
+
+=== health frontend ===
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 06 Dec 2026 05:56:05 GMT
+Content-Type: application/octet-stream
+Content-Length: 3
+Connection: keep-alive
+Content-Type: text/plain
+
+ok
+
+=== volumen backend-data ===
+[
+    {
+        "CreatedAt": "2026-12-06T05:54:40Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.project": "app",
+            "com.docker.compose.version": "1.29.2",
+            "com.docker.compose.volume": "backend-data"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/app_backend-data/_data",
+        "Name": "app_backend-data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+916b0eb93fde: Pulling fs layer
+916b0eb93fde: Download complete
+916b0eb93fde: Pull complete
+Digest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+Status: Downloaded newer image for alpine:latest
+total 60K    
+-rw-r--r--    1 root     root       56.0K Dec  6 05:54 vulkanstore.db
+
+=== docker ps ===
+CONTAINER ID   IMAGE          COMMAND                  CREATED              STATUS                        PORTS                                       NAMES
+665bdcc289e1   app_frontend   "/docker-entrypoint.…"   About a minute ago   Up About a minute (healthy)   0.0.0.0:8080->80/tcp, :::8080->80/tcp       app_frontend_1
+700023d322cc   app_backend    "./entrypoint.sh"        About a minute ago   Up About a minute (healthy)   0.0.0.0:8000->8000/tcp, :::8000->8000/tcp   app_backend_1

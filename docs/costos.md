@@ -60,4 +60,20 @@ El diseño objetivo usa dos AZ, dos tasks, RDS Multi-AZ y salida privada mediant
 4. Mantener logs durante siete días.
 5. Comparar esta estimación con AWS Cost Explorer en el paso 26.
 
+## Ajuste por la demo desplegada
+
+La demo real usa dos servicios ECS Fargate (frontend y backend) y dos EC2 `t3.micro` (Lab 02/03 y Jenkins). CloudFront no se usa porque está bloqueado.
+
+| Recurso | USD/mes estimado |
+|---|---:|
+| RDS, incluido almacenamiento | $4.75 |
+| ALB | $4.51 |
+| 2 tasks Fargate | $4.94 |
+| S3 | $0.12 |
+| CloudWatch | $0.50 |
+| 2 EC2 t3.micro, 200 h | $4.16 |
+| **Total** | **$18.98** |
+
+Margen estimado: **$1.02** si ambos EC2 y el stack se mantienen 200 horas. Para el laboratorio se borran al terminar.
+
 **Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-03.
