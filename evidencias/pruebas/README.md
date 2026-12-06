@@ -1,4 +1,4 @@
-# Paso 12: Pruebas de fallo y recuperación (HU-04)
+# Pruebas de fallo y recuperación (HU-04)
 
 ## Resumen ejecutivo
 

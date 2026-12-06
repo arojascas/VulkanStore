@@ -7,7 +7,7 @@ Todas las decisiones distinguen estos escenarios:
 - **Demo temporal:** Single-AZ, una task y stack activo 200 horas al mes.
 - **Diseño objetivo:** dos AZ, dos o más tasks y RDS Multi-AZ.
 
-La demo cuesta $13.20 al mes. El diseño objetivo supera el presupuesto de $20.
+La demo cuesta $13.20 al mes en el escenario base. En la ejecución del 2026-12-06 se agregó el frontend como segundo servicio ECS porque AWS Academy bloquea CloudFront; el costo ajustado es $18.98. El diseño objetivo supera el presupuesto de $20.
 
 ## Decisiones principales
 
@@ -34,7 +34,7 @@ DynamoDB soporta transacciones ACID con `TransactWriteItems`. RDS PostgreSQL se 
 
 ### ALB
 
-El ALB no se puede apagar. En la demo se crea y borra con CloudFormation. Con 200 horas cuesta $4.51, el 34.2% del total. No es necesario por ser Single-AZ; se mantiene para health checks y para acercar la demo al diseño objetivo.
+El ALB no se puede apagar. En la demo se crea y borra con CloudFormation. Con 200 horas cuesta $4.51, el 23.8% del total ajustado de $18.98. No es necesario por ser Single-AZ; se mantiene para health checks y para acercar la demo al diseño objetivo.
 
 ### Red
 
@@ -76,7 +76,7 @@ Los puntos planeados no se presentan como implementados. Una llave KMS administr
 
 | Decisión | Meta | Estado |
 |---|---|---|
-| Presupuesto demo | Menor o igual a $20 | $13.20 estimado |
+| Presupuesto demo | Menor o igual a $20 | $18.98 estimado con EC2 |
 | Tests SQLite | 172 recolectados | 170 pasados, 2 omitidos |
 | ECS | Despliegue menor a 15 minutos | Pendiente de infraestructura |
 | RDS | Restauración documentada | Procedimiento documentado; falta medición AWS |

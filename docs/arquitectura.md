@@ -6,7 +6,7 @@ El proyecto separa dos escenarios:
 
 | Escenario | Uso | Disponibilidad | Costo estimado |
 |---|---|---|---:|
-| Demo temporal | Entrega y laboratorios | Single-AZ, una task | $13.20 por 200 h/mes |
+| Demo temporal | Entrega y laboratorios | Single-AZ, una task por servicio | $18.98 con dos EC2 de labs |
 | Diseño objetivo | Referencia de producción | Dos AZ, dos o más tasks, RDS Multi-AZ | Fuera del presupuesto |
 
 La demo es el despliegue presupuestado. El diseño objetivo cumple el paso 14 y aparece en `docs/arquitectura.png`.
@@ -31,22 +31,26 @@ El standby de RDS permite failover. No es una réplica de lectura.
 ## Despliegue de demo
 
 ```text
-Usuarios ──HTTPS──> ALB público ──> una task Fargate
+Usuarios ──HTTPS──> ALB público ──> dos tasks ECS: frontend y backend
                                           │
                                 RDS Single-AZ privado
 
 CloudFront ──OAC──> S3 privado
 ```
 
-La task usa IP pública para descargar imágenes y enviar logs. Su Security Group solo permite entrada desde el ALB. Esta excepción evita el costo del NAT Gateway.
+Las tasks usan IP pública para descargar imágenes y enviar logs. Sus Security Groups solo permiten entrada desde el ALB. Esta excepción evita el costo del NAT Gateway.
 
 El stack completo existe unas 200 horas al mes. CloudFormation lo borra al terminar cada sesión.
+
+### Desviación temporal: CloudFront bloqueado
+
+La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para no dejar la demo sin frontend, se desplegaron dos servicios ECS Fargate detrás del ALB: `/*` va al frontend Nginx y `/api/*` va al backend. El bucket S3 privado ya contiene los assets y queda listo para cuando se habilite CloudFront. Esta desviación se documenta en `docs/despliegue-aws.md` y en las evidencias.
 
 ## Componentes
 
 | Componente | Demo temporal | Diseño objetivo |
 |---|---|---|
-| Frontend | S3 privado y CloudFront con OAC | Igual |
+| Frontend | S3 privado con assets; servido por ECS mientras CloudFront está bloqueado | S3 privado y CloudFront con OAC |
 | Backend | Una task Fargate | Dos o más tasks en dos AZ |
 | Balanceo | ALB mientras exista el stack | ALB permanente en dos subredes públicas |
 | Base de datos | RDS PostgreSQL Single-AZ | RDS PostgreSQL Multi-AZ |
@@ -86,12 +90,12 @@ No se afirma un RTO sin una medición.
 ## Riesgos aceptados para la demo
 
 - Una sola AZ.
-- Una task Fargate.
+- Dos tasks Fargate: frontend y backend.
 - IP pública en la task, limitada por Security Group.
 - Sin NAT Gateway.
 - Stack no disponible fuera de las sesiones programadas.
 
-Estas excepciones mantienen el costo estimado en $13.20.
+Estas excepciones mantienen el costo estimado en $18.98 con las dos EC2 de laboratorio.
 
 ## Entregables
 
