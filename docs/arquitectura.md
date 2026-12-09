@@ -56,7 +56,7 @@ La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para 
 | Base de datos | RDS PostgreSQL Single-AZ | RDS PostgreSQL Multi-AZ |
 | Salida a AWS | IP pública controlada por SG | NAT Gateway o VPC endpoints |
 | Logs | CloudWatch, siete días | CloudWatch con alarmas |
-| Secretos | Variables protegidas; migración pendiente | Secrets Manager |
+| Secretos | Secrets Manager con `DATABASE_URL` | Secrets Manager |
 
 ## Red
 
