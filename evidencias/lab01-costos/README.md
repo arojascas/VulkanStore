@@ -8,7 +8,7 @@
 | Estimación en AWS Pricing Calculator | Hecha el 2026-12-09, `us-east-1` |
 | Capturas del Pricing Calculator | Resumen, tabla de servicios y enlace |
 | Enlace público de la estimación | `enlace-estimacion.txt` (vence en 1 año) |
-| Capturas de la configuración de cada servicio | Pendientes |
+| Capturas de la configuración de cada servicio | Hechas (04 a 10) |
 
 ## Resultado del Calculator
 
@@ -57,5 +57,15 @@ El valor de `docs/costos.md` (USD 18.98) coincide con la última fila.
 - `02-servicios-tabla.png`: los seis servicios con su costo.
 - `03-enlace-compartir.png`: enlace público guardado.
 - `enlace-estimacion.txt`: enlace en texto.
+- `04-rds-instancia.png`: `db.t3.micro`, 200 Hours/Month, Single-AZ.
+- `05-rds-almacenamiento.png`: sin RDS Proxy, gp2 de 20 GB.
+- `06-alb.png`: 1 ALB, USD 16.49.
+- `07-fargate.png`: 2 tareas al mes, 200 horas, USD 4.94.
+- `08-s3.png`: 5 GB al mes, USD 0.12.
+- `09-cloudwatch.png`: 1 GB de logs estándar, USD 0.50.
+- `10-ec2.png`: 2 instancias, USD 4.16.
 
-Faltan las capturas de la configuración de cada servicio (RDS, ALB, Fargate, EC2, S3 y CloudWatch). El lab no se marca como completado hasta tenerlas.
+## Notas sobre las capturas
+
+- CloudWatch asume 1 mes de retención de logs. `docs/costos.md` supone 7 días. El costo mostrado es USD 0.50 en ambos casos.
+- La captura de EC2 muestra las 2 instancias. El tipo `t3.micro` y las 200 horas se ven en el costo de USD 4.16.
