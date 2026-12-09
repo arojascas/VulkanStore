@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "total_centavos": 3500000,
+    "estado": "confirmado",
+    "cliente": "Backup Test Uno"
+  },
+  {
+    "id": 2,
+    "total_centavos": 3800000,
+    "estado": "confirmado",
+    "cliente": "Backup Test Dos"
+  },
+  {
+    "id": 3,
+    "total_centavos": 1000000,
+    "estado": "confirmado",
+    "cliente": "Backup Test Tres"
+  }
+]

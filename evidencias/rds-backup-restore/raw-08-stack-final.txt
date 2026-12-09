@@ -1,0 +1,40 @@
+=== RDS ORIGINAL ===
+-------------------------------------------------------------------
+|                       DescribeDBInstances                       |
++-----------------------------------------------------------------+
+|  available                                                      |
+|  True                                                           |
+|  False                                                          |
+|  vulkanstore-postgres.c3vb44bfmxbi.us-east-1.rds.amazonaws.com  |
++-----------------------------------------------------------------+
+=== REGLAS SG RDS ===
+[
+    {
+        "IpProtocol": "tcp",
+        "FromPort": 5432,
+        "ToPort": 5432,
+        "UserIdGroupPairs": [
+            {
+                "UserId": "922140362944",
+                "GroupId": "sg-0af112ac65482c248"
+            }
+        ],
+        "IpRanges": [],
+        "Ipv6Ranges": [],
+        "PrefixListIds": []
+    }
+]
+=== ECS ===
+-----------------------------------------------------------
+|                    DescribeServices                     |
++-----------------------+----+----+---------+-------------+
+|  vulkanstore-backend  |  1 |  1 |  ACTIVE |  COMPLETED  |
+|  vulkanstore-frontend |  1 |  1 |  ACTIVE |  COMPLETED  |
++-----------------------+----+----+---------+-------------+
+=== ALB ===
+http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com
+health=200
+productos=200
+=== INSTANCIA RESTAURADA ===
+
+aws: [ERROR]: An error occurred (DBInstanceNotFound) when calling the DescribeDBInstances operation: DBInstance vulkanstore-postgres-restored not found.
