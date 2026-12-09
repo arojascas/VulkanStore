@@ -12,6 +12,6 @@ Estado: infraestructura desplegada el 2026-12-06.
 - [x] 09-url-api.png: API por el ALB.
 - [x] 10-s3-bucket.png: frontend sincronizado al bucket privado.
 - [x] 11-cloudfront-bloqueado.png: error `AccessDenied` de CloudFront.
-- [ ] CloudFront: bloqueado por la política de AWS Academy; el entregable de CloudFront queda pendiente.
+- [x] CloudFront: cerrado con excepción documentada; AWS Academy bloquea `cloudfront:*` y el frontend se sirve desde ECS. El bucket S3 queda listo para cuando se habilite.
 
-El frontend se sirve desde ECS para que la demo funcione mientras CloudFront no está disponible. El bucket S3 queda listo para cuando se habilite.
+El frontend se sirve desde ECS para que la demo funcione mientras CloudFront no esté disponible. El bucket S3 queda listo para cuando se habilite.

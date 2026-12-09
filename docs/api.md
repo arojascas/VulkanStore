@@ -1,6 +1,6 @@
 # Contrato de API: catálogo y pedidos
 
-Contrato para el catálogo de HU-01, la creación de pedidos de HU-02 y la consulta pública de estado. El carrito vive en el frontend. La autenticación y administración de HU-03 se documentan en [`api-admin.md`](api-admin.md). La idempotencia sigue pendiente del paso 11.
+Contrato para el catálogo de HU-01, la creación de pedidos de HU-02 y la consulta pública de estado. El carrito vive en el frontend. La autenticación y administración de HU-03 se documentan en [`api-admin.md`](api-admin.md). La idempotencia de HU-04 está implementada con `solicitud_id` y probada en el paso 12.
 
 ## Convenciones
 
