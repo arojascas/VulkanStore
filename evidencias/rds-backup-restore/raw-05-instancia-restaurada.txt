@@ -1,0 +1,13 @@
+---------------------------------------------------------------------------------------------
+|                                    DescribeDBInstances                                    |
++---------------+---------------------------------------------------------------------------+
+|  Cifrado      |  True                                                                     |
+|  Clase        |  db.t3.micro                                                              |
+|  Creado       |  2026-12-09T21:45:00.612000+00:00                                         |
+|  Endpoint     |  vulkanstore-postgres-restored.c3vb44bfmxbi.us-east-1.rds.amazonaws.com   |
+|  Estado       |  available                                                                |
+|  Identificador|  vulkanstore-postgres-restored                                            |
+|  Motor        |  postgres                                                                 |
+|  Publico      |  False                                                                    |
+|  Version      |  18.3                                                                     |
++---------------+---------------------------------------------------------------------------+

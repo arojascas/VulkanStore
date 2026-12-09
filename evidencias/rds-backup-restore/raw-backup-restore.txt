@@ -1,0 +1,181 @@
+=== LAB RDS BACKUP Y RESTORE ===
+Fecha: 2026-12-09
+Cuenta: 922140362944 - us-east-1
+Stack: vulkanstore-demo
+
+===== 00 - Pedidos creados por API =====
+[
+  {
+    "id": 1,
+    "total_centavos": 3500000,
+    "estado": "confirmado",
+    "cliente": "Backup Test Uno"
+  },
+  {
+    "id": 2,
+    "total_centavos": 3800000,
+    "estado": "confirmado",
+    "cliente": "Backup Test Dos"
+  },
+  {
+    "id": 3,
+    "total_centavos": 1000000,
+    "estado": "confirmado",
+    "cliente": "Backup Test Tres"
+  }
+]
+
+===== 01 - Pedidos antes del backup =====
+=== PEDIDOS ANTES DEL BACKUP ===
+
+ pedidos | total_centavos
+
+---------+----------------
+
+       3 |        8300000
+
+(1 row)
+
+
+
+ id |      nombre      |       correo        |   estado   | total_centavos |           creado_en
+
+----+------------------+---------------------+------------+----------------+-------------------------------
+
+  1 | Backup Test Uno  | backup1@example.com | confirmado |        3500000 | 2026-12-09 21:36:14.916896+00
+
+  2 | Backup Test Dos  | backup2@example.com | confirmado |        3800000 | 2026-12-09 21:36:15.153012+00
+
+  3 | Backup Test Tres | backup3@example.com | confirmado |        1000000 | 2026-12-09 21:36:15.357874+00
+
+(3 rows)
+
+===== 02 - Snapshot disponible =====
+-----------------------------------------------------------
+|                   DescribeDBSnapshots                   |
++----------+----------------------------------------------+
+|  Cifrado |  True                                        |
+|  Creado  |  2026-12-09T21:36:44.363000+00:00            |
+|  Estado  |  available                                   |
+|  Motor   |  postgres                                    |
+|  Progreso|  100                                         |
+|  Snapshot|  vulkanstore-postgres-backup-20261209-2137   |
+|  TamanoGB|  10                                          |
+|  Version |  18.3                                        |
++----------+----------------------------------------------+
+
+===== 03 - Pedidos eliminados (perdida simulada) =====
+=== PEDIDOS DESPUES DE SIMULAR PERDIDA ===
+ pedidos | total_centavos
+---------+----------------
+       0 |              0
+(1 row)
+
+ id | nombre | correo | estado | total_centavos
+----+--------+--------+--------+----------------
+(0 rows)
+
+===== 04 - Inicio del restore =====
+RESTORE_START=2026-12-09T21:41:44Z
+
+-----------------------------------
+
+| RestoreDBInstanceFromDBSnapshot |
+
++---------------------------------+
+
+|  vulkanstore-postgres-restored  |
+
+|  creating                       |
+
+|  db.t3.micro                    |
+
+|  False                          |
+
+|  True                           |
+
++---------------------------------+
+
+===== 05 - Instancia restaurada =====
+---------------------------------------------------------------------------------------------
+|                                    DescribeDBInstances                                    |
++---------------+---------------------------------------------------------------------------+
+|  Cifrado      |  True                                                                     |
+|  Clase        |  db.t3.micro                                                              |
+|  Creado       |  2026-12-09T21:45:00.612000+00:00                                         |
+|  Endpoint     |  vulkanstore-postgres-restored.c3vb44bfmxbi.us-east-1.rds.amazonaws.com   |
+|  Estado       |  available                                                                |
+|  Identificador|  vulkanstore-postgres-restored                                            |
+|  Motor        |  postgres                                                                 |
+|  Publico      |  False                                                                    |
+|  Version      |  18.3                                                                     |
++---------------+---------------------------------------------------------------------------+
+
+===== 06 - Pedidos recuperados =====
+=== PEDIDOS EN LA INSTANCIA RESTAURADA ===
+ pedidos | total_centavos
+---------+----------------
+       3 |        8300000
+(1 row)
+
+ id |      nombre      |       correo        |   estado   | total_centavos |           creado_en
+----+------------------+---------------------+------------+----------------+-------------------------------
+  1 | Backup Test Uno  | backup1@example.com | confirmado |        3500000 | 2026-12-09 21:36:14.916896+00
+  2 | Backup Test Dos  | backup2@example.com | confirmado |        3800000 | 2026-12-09 21:36:15.153012+00
+  3 | Backup Test Tres | backup3@example.com | confirmado |        1000000 | 2026-12-09 21:36:15.357874+00
+(3 rows)
+
+===== 07 - Stack saludable =====
+=== ECS ===
+-----------------------------------------------------------
+|                    DescribeServices                     |
++-----------------------+----+----+---------+-------------+
+|  vulkanstore-backend  |  1 |  1 |  ACTIVE |  COMPLETED  |
+|  vulkanstore-frontend |  1 |  1 |  ACTIVE |  COMPLETED  |
++-----------------------+----+----+---------+-------------+
+=== ALB ===
+http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com
+health=200
+productos=200
+
+===== 08 - Estado final =====
+=== RDS ORIGINAL ===
+-------------------------------------------------------------------
+|                       DescribeDBInstances                       |
++-----------------------------------------------------------------+
+|  available                                                      |
+|  True                                                           |
+|  False                                                          |
+|  vulkanstore-postgres.c3vb44bfmxbi.us-east-1.rds.amazonaws.com  |
++-----------------------------------------------------------------+
+=== REGLAS SG RDS ===
+[
+    {
+        "IpProtocol": "tcp",
+        "FromPort": 5432,
+        "ToPort": 5432,
+        "UserIdGroupPairs": [
+            {
+                "UserId": "922140362944",
+                "GroupId": "sg-0af112ac65482c248"
+            }
+        ],
+        "IpRanges": [],
+        "Ipv6Ranges": [],
+        "PrefixListIds": []
+    }
+]
+=== ECS ===
+-----------------------------------------------------------
+|                    DescribeServices                     |
++-----------------------+----+----+---------+-------------+
+|  vulkanstore-backend  |  1 |  1 |  ACTIVE |  COMPLETED  |
+|  vulkanstore-frontend |  1 |  1 |  ACTIVE |  COMPLETED  |
++-----------------------+----+----+---------+-------------+
+=== ALB ===
+http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com
+health=200
+productos=200
+=== INSTANCIA RESTAURADA ===
+
+aws: [ERROR]: An error occurred (DBInstanceNotFound) when calling the DescribeDBInstances operation: DBInstance vulkanstore-postgres-restored not found.

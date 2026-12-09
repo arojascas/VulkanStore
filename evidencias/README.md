@@ -9,7 +9,7 @@ Evidencias organizadas por laboratorio y por hito. Las capturas están en PNG y 
 - `lab05-cloudformation/`: Lab 05, create/destroy del stack.
 - `lab06-seguridad/`: Lab 06, auditoría de seguridad.
 - `hito3-aws/`: VPC, RDS, ECS, ALB, S3 y bloqueo de CloudFront.
-- `rds-backup-restore/`: respaldo y restauración de RDS.
+- `rds-backup-restore/`: respaldo y restauración de RDS (completado 2026-12-09).
 - `pruebas/`: pruebas de fallo y recuperación.
 
 No guardar credenciales, tokens, llaves privadas ni contenido de `.env`.

@@ -1,0 +1,19 @@
+RESTORE_START=2026-12-09T21:41:44Z
+
+-----------------------------------
+
+| RestoreDBInstanceFromDBSnapshot |
+
++---------------------------------+
+
+|  vulkanstore-postgres-restored  |
+
+|  creating                       |
+
+|  db.t3.micro                    |
+
+|  False                          |
+
+|  True                           |
+
++---------------------------------+

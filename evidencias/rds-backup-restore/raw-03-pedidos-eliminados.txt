@@ -1,0 +1,9 @@
+=== PEDIDOS DESPUES DE SIMULAR PERDIDA ===
+ pedidos | total_centavos
+---------+----------------
+       0 |              0
+(1 row)
+
+ id | nombre | correo | estado | total_centavos
+----+--------+--------+--------+----------------
+(0 rows)

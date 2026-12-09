@@ -1,0 +1,23 @@
+=== PEDIDOS ANTES DEL BACKUP ===
+
+ pedidos | total_centavos
+
+---------+----------------
+
+       3 |        8300000
+
+(1 row)
+
+
+
+ id |      nombre      |       correo        |   estado   | total_centavos |           creado_en
+
+----+------------------+---------------------+------------+----------------+-------------------------------
+
+  1 | Backup Test Uno  | backup1@example.com | confirmado |        3500000 | 2026-12-09 21:36:14.916896+00
+
+  2 | Backup Test Dos  | backup2@example.com | confirmado |        3800000 | 2026-12-09 21:36:15.153012+00
+
+  3 | Backup Test Tres | backup3@example.com | confirmado |        1000000 | 2026-12-09 21:36:15.357874+00
+
+(3 rows)
