@@ -8,7 +8,7 @@
 | Estimación en AWS Pricing Calculator | Hecha el 2026-12-09, `us-east-1` |
 | Capturas del Pricing Calculator | Resumen, tabla de servicios y enlace |
 | Enlace público de la estimación | `enlace-estimacion.txt` (vence en 1 año) |
-| Capturas de la configuración de cada servicio | Hechas (04 a 10) |
+| Capturas de la configuración de cada servicio | Hechas (04 a 12) |
 
 ## Resultado del Calculator
 
@@ -63,9 +63,11 @@ El valor de `docs/costos.md` (USD 18.98) coincide con la última fila.
 - `07-fargate.png`: 2 tareas al mes, 200 horas, USD 4.94.
 - `08-s3.png`: 5 GB al mes, USD 0.12.
 - `09-cloudwatch.png`: 1 GB de logs estándar, USD 0.50.
-- `10-ec2.png`: 2 instancias, USD 4.16.
+- `10-ec2.png`: Linux, instancias compartidas, 2 instancias, USD 4.16.
+- `11-ec2-instancia.png`: instancia elegida `t3.micro`, 2 vCPU, 1 GiB.
+- `12-ec2-uso.png`: On-Demand, 200 Hours / Month.
 
 ## Notas sobre las capturas
 
 - CloudWatch asume 1 mes de retención de logs. `docs/costos.md` supone 7 días. El costo mostrado es USD 0.50 en ambos casos.
-- La captura de EC2 muestra las 2 instancias. El tipo `t3.micro` y las 200 horas se ven en el costo de USD 4.16.
+- EC2 no incluye volúmenes EBS ni transferencia de datos.
