@@ -5,52 +5,57 @@
 | Parte | Estado |
 |---|---|
 | Cálculo manual por servicio | Hecho en `docs/costos.md` |
-| Estimación en AWS Pricing Calculator | Pendiente |
-| Capturas del Pricing Calculator | Pendientes |
-| Enlace público de la estimación | Pendiente |
+| Estimación en AWS Pricing Calculator | Hecha el 2026-12-09, `us-east-1` |
+| Capturas del Pricing Calculator | Resumen, tabla de servicios y enlace |
+| Enlace público de la estimación | `enlace-estimacion.txt` (vence en 1 año) |
+| Capturas de la configuración de cada servicio | Pendientes |
 
-No hay capturas del Pricing Calculator en esta carpeta. El cálculo manual no reemplaza esa evidencia.
+## Resultado del Calculator
 
-## Escenario
+Enlace: [estimación pública](https://calculator.aws/#/estimate?id=d6edffbd4fdef53bb190f3f7024d5ceaa347d0ab)
 
-- Región: US East (N. Virginia), `us-east-1`.
-- Stack activo: 200 horas al mes.
-- Presupuesto: USD 20 al mes.
-- Total manual de la demo desplegada: **USD 18.98**.
-- Fuente: `docs/costos.md`, sección "Ajuste por la demo desplegada".
+| Servicio | Datos cargados | USD/mes |
+|---|---|---:|
+| RDS for PostgreSQL | `db.t3.micro`, 1 nodo, Single-AZ, On-Demand, 200 h, 20 GB gp2, sin Proxy ni Database Insights | 5.90 |
+| Elastic Load Balancing | 1 ALB (mínimo permitido), 0.01 GB por hora | 16.49 |
+| AWS Fargate | 2 tareas al mes, 200 h cada una, 0.25 vCPU, 0.5 GB, Linux x86 | 4.94 |
+| S3 Standard | 5 GB | 0.12 |
+| CloudWatch | 1 GB de logs estándar | 0.50 |
+| EC2 | 2 × `t3.micro`, Linux, On-Demand, 200 h | 4.16 |
+| **Total Calculator** | | **32.11** |
 
-## Datos para cargar en el Pricing Calculator
+Total de 12 meses: USD 385.32.
 
-Crear una estimación en [AWS Pricing Calculator](https://calculator.aws/#/createCalculator) y agregar estos servicios.
+## Por qué el Calculator da más que `docs/costos.md`
 
-| # | Servicio | Datos a escribir | Manual (USD/mes) |
-|---|---|---|---:|
-| 1 | Amazon RDS for PostgreSQL | `db.t3.micro`, Single-AZ, On-Demand, 200 h, 10 GB gp2 | 4.75 |
-| 2 | Application Load Balancer | 1 ALB, 200 h, tráfico bajo (1 GB al mes) | 4.51 |
-| 3 | AWS Fargate | 2 tasks, 0.25 vCPU y 0.5 GB cada una, 200 h, Linux x86 | 4.94 |
-| 4 | Amazon S3 Standard | 5 GB almacenados | 0.12 |
-| 5 | Amazon CloudWatch | Logs con retención de 7 días, uso bajo | 0.50 |
-| 6 | Amazon EC2 | 2 instancias `t3.micro`, Linux, On-Demand, 200 h | 4.16 |
-| | **Total manual** | | **18.98** |
+1. **El ALB no admite horas.** El Calculator exige al menos 1 ALB y lo cobra 730 h al mes. Cuesta USD 16.49. Con 200 h cuesta cerca de USD 4.52 (200 h × USD 0.0225 más unos USD 0.02 de LCU).
+2. **El almacenamiento de RDS tiene un mínimo de 20 GB en el Calculator.** El cálculo manual usaba 10 GB, igual que `iac/main.yaml` (`AllocatedStorage: 10`). Eso suma USD 1.15.
 
-CloudFront no se agrega porque está bloqueado en la demo (`docs/costos.md`).
+Conciliación:
 
-El Pricing Calculator puede dar un ALB algo mayor. Cobra horas más unidades de capacidad (LCU). Si el total del Calculator cambia, ese valor manda y se actualiza `docs/costos.md`.
+| Concepto | USD/mes |
+|---|---:|
+| Total Calculator | 32.11 |
+| Menos ALB de 730 h | -16.49 |
+| Más ALB de 200 h | +4.52 |
+| **Total con ALB de 200 h** | **20.14** |
+| Menos 10 GB de RDS (el stack real) | -1.15 |
+| **Total con ALB de 200 h y 10 GB** | **18.99** |
 
-## Capturas que faltan
+El valor de `docs/costos.md` (USD 18.98) coincide con la última fila.
 
-Guardar cada PNG en esta carpeta.
+## Qué significa para el presupuesto
 
-- [ ] `01-resumen-estimacion.png`: total mensual de la estimación.
-- [ ] `02-rds.png`: configuración de RDS.
-- [ ] `03-alb.png`: configuración del ALB.
-- [ ] `04-fargate.png`: configuración de Fargate.
-- [ ] `05-ec2.png`: configuración de las dos EC2.
-- [ ] `06-s3-cloudwatch.png`: S3 y CloudWatch.
-- [ ] `enlace-estimacion.txt`: enlace público de "Share" de la estimación.
+- Con el ALB creado solo durante 200 h al mes, la demo queda en USD 18.99 y cumple USD 20.
+- Con el ALB encendido todo el mes, el total es USD 32.11 y supera el presupuesto.
+- Con 20 GB de RDS y ALB de 200 h, el total es USD 20.14 y supera USD 20 por 14 centavos.
+- Los dos EC2 no incluyen volúmenes EBS ni transferencia de datos.
 
-## Cierre del lab
+## Capturas
 
-1. Comparar el total del Calculator con USD 20.
-2. Si difiere del manual, actualizar `docs/costos.md`.
-3. Marcar este lab como completado solo con las capturas en la carpeta.
+- `01-resumen-estimacion.png`: total mensual y total de 12 meses.
+- `02-servicios-tabla.png`: los seis servicios con su costo.
+- `03-enlace-compartir.png`: enlace público guardado.
+- `enlace-estimacion.txt`: enlace en texto.
+
+Faltan las capturas de la configuración de cada servicio (RDS, ALB, Fargate, EC2, S3 y CloudWatch). El lab no se marca como completado hasta tenerlas.

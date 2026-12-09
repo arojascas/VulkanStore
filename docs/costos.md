@@ -77,3 +77,15 @@ La demo real usa dos servicios ECS Fargate (frontend y backend) y dos EC2 `t3.mi
 Margen estimado: **$1.02** si ambos EC2 y el stack se mantienen 200 horas. Para el laboratorio se borran al terminar.
 
 **Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-03.
+
+## Verificación con el Pricing Calculator
+
+Estimación pública del 2026-12-09: [enlace](https://calculator.aws/#/estimate?id=d6edffbd4fdef53bb190f3f7024d5ceaa347d0ab). Evidencia en `evidencias/lab01-costos/`.
+
+| Escenario | USD/mes |
+|---|---:|
+| Calculator, ALB de 730 h y 20 GB de RDS | 32.11 |
+| Con ALB de 200 h y 20 GB de RDS | 20.14 |
+| Con ALB de 200 h y 10 GB de RDS (stack real) | 18.99 |
+
+El Calculator no permite configurar horas para el ALB y exige 20 GB de RDS. El presupuesto de USD 20 solo se cumple si el ALB existe unas 200 h al mes. Con el ALB encendido todo el mes el total es USD 32.11.
