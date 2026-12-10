@@ -79,6 +79,8 @@ La demo real usa dos servicios ECS Fargate (frontend y backend) y dos EC2 `t3.mi
 
 Margen estimado: **$1.01** si ambos EC2 y el stack se mantienen 200 horas. Para el laboratorio se borran al terminar.
 
+El ALB se muestra con $4.52 para que la suma de centavos coincida con el total redondeado. La fórmula exacta da $4.508.
+
 **Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-09; cálculo manual base del 2026-12-03.
 
 ## Verificación con el Pricing Calculator
@@ -91,9 +93,9 @@ Estimación pública del 2026-12-09: [enlace](https://calculator.aws/#/estimate?
 | Con ALB de 200 h y 20 GB de RDS | 20.14 |
 | Con ALB de 200 h y 10 GB de RDS (stack real) | 18.99 |
 
-El Calculator no permite configurar horas para el ALB y exige 20 GB de RDS. El presupuesto de USD 20 solo se cumple si el ALB existe unas 200 h al mes. Con el ALB encendido todo el mes el total es USD 32.11.
+El Calculator no permite configurar horas para el ALB y exige 20 GB de RDS. Con el ALB durante 200 h y 10 GB, el total es USD 18.99 y cumple el presupuesto. Con 20 GB sube a USD 20.14 y lo supera por 14 centavos. Con el ALB encendido todo el mes el total es USD 32.11.
 
-## Costos reales de diciembre de 2026
+## Costos de diciembre de 2026 (corte al 10)
 
 AWS Academy no expone facturas ni el desglose por servicio: la página `Facturas` responde `Necesita permisos` y `ce:ListCostAllocationTags` devuelve `AccessDenied`. El dato disponible es el widget `Costo y uso` de la consola.
 
@@ -103,9 +105,9 @@ AWS Academy no expone facturas ni el desglose por servicio: la página `Facturas
 | Previsión de fin de mes | USD 13.04 |
 | Presupuesto del laboratorio | USD 21 de 50 |
 | Estimación de la demo, 200 h y 10 GB | USD 18.99 |
-| Diferencia entre previsión y estimación | -USD 5.95 |
+| Diferencia de referencia, cuenta completa vs demo | -USD 5.95 |
 
-El costo parcial es de toda la cuenta e incluye las EC2 de los laboratorios y otros recursos del entorno, como dos instancias de otros proyectos. La previsión queda por debajo de la estimación porque el stack se desplegó el 6 de diciembre y no ha consumido las 200 horas completas. Si el ALB se dejara 730 horas, el escenario del Calculator sube a USD 32.11 y supera el presupuesto.
+El costo parcial es de toda la cuenta e incluye las EC2 de los laboratorios y otros recursos del entorno, como dos instancias de otros proyectos. La estimación es solo de la demo. Por eso la diferencia de -USD 5.95 es una referencia y no una desviación homogénea: la previsión también es menor porque el stack se desplegó el 6 de diciembre y no ha consumido las 200 horas completas. Si el ALB se dejara 730 horas, el escenario del Calculator sube a USD 32.11 y supera el presupuesto.
 
 Cost Explorer de la cuenta miembro devuelve importes cercanos a cero y una previsión de USD 3.90. La consola muestra USD 13.04. La diferencia viene de la consolidación de facturación de Academy. Se usa el widget de la consola como dato visible, no como desglose por servicio.
 

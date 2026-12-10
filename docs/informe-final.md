@@ -102,7 +102,7 @@ Excepciones aceptadas:
 | Costo parcial al 2026-12-10 | 9.14 |
 | Previsión de fin de mes | 13.04 |
 
-La estimación de 18.99 incluye RDS, ALB, dos tareas Fargate, S3, CloudWatch y dos EC2 de laboratorio durante 200 horas. La previsión real es menor porque el stack se desplegó el 6 de diciembre y no ha consumido el mes completo. El presupuesto del laboratorio muestra USD 21 de 50 consumidos.
+La estimación de 18.99 incluye RDS, ALB, dos tareas Fargate, S3, CloudWatch y dos EC2 de laboratorio durante 200 horas. La previsión es de toda la cuenta e incluye otros proyectos; la estimación es solo de la demo. La previsión es menor porque el stack se desplegó el 6 de diciembre y no ha consumido el mes completo. El presupuesto del laboratorio muestra USD 21 de 50 consumidos.
 
 La conclusión operativa es que el ALB no se puede pausar. Para cumplir el presupuesto, el stack debe borrarse al terminar cada sesión. El snapshot de RDS se conserva hasta la sustentación y luego se borra.
 
