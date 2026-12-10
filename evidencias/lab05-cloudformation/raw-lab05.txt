@@ -1,0 +1,61 @@
+CREATE_START=2026-12-10T08:41:25Z
+CREATE_END=2026-12-10T08:41:57Z
+CREATE_SECONDS=32
+DELETE_START=2026-12-10T08:41:59Z
+DELETE_END=2026-12-10T08:43:01Z
+DELETE_SECONDS=62
+RECREATE_START=2026-12-10T08:43:01Z
+RECREATE_END=2026-12-10T08:43:33Z
+RECREATE_SECONDS=32
+== CREATE ==
+{
+    "Status": "CREATE_COMPLETE",
+    "CreationTime": "2026-12-10T08:41:26.620000+00:00",
+    "LastUpdatedTime": null,
+    "Outputs": [
+        {
+            "OutputKey": "BucketName",
+            "OutputValue": "vulkanstore-lab05-922140362944-us-east-1"
+        },
+        {
+            "OutputKey": "TopicArn",
+            "OutputValue": "arn:aws:sns:us-east-1:922140362944:vulkanstore-lab05-topic"
+        },
+        {
+            "OutputKey": "StackName",
+            "OutputValue": "vulkanstore-lab05"
+        }
+    ]
+}
+== CREATE EVENTS ==
+2026-12-10T08:41:45.437000+00:00	vulkanstore-lab05	AWS::CloudFormation::Stack	CREATE_COMPLETE
+2026-12-10T08:41:44.604000+00:00	BucketPrueba	AWS::S3::Bucket	CREATE_COMPLETE
+2026-12-10T08:41:31.413000+00:00	TopicoPrueba	AWS::SNS::Topic	CREATE_COMPLETE
+== RECREATE ==
+{
+    "Status": "CREATE_COMPLETE",
+    "CreationTime": "2026-12-10T08:43:02.397000+00:00",
+    "LastUpdatedTime": null,
+    "Outputs": [
+        {
+            "OutputKey": "BucketName",
+            "OutputValue": "vulkanstore-lab05-922140362944-us-east-1"
+        },
+        {
+            "OutputKey": "TopicArn",
+            "OutputValue": "arn:aws:sns:us-east-1:922140362944:vulkanstore-lab05-topic"
+        },
+        {
+            "OutputKey": "StackName",
+            "OutputValue": "vulkanstore-lab05"
+        }
+    ]
+}
+== RECREATE EVENTS ==
+2026-12-10T08:43:20.722000+00:00	vulkanstore-lab05	AWS::CloudFormation::Stack	CREATE_COMPLETE
+2026-12-10T08:43:19.907000+00:00	BucketPrueba	AWS::S3::Bucket	CREATE_COMPLETE
+2026-12-10T08:43:06.877000+00:00	TopicoPrueba	AWS::SNS::Topic	CREATE_COMPLETE
+LAB05_DONE
+
+El stack de prueba se eliminó al terminar. La lista de stacks quedó sin vulkanstore-lab05.
+El stack vulkanstore-demo no se modificó.
