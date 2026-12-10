@@ -21,7 +21,7 @@ El proyecto cubre los siguientes entregables:
 - Persistencia de pedidos ante fallos, con idempotencia.
 - Infraestructura reproducible con CloudFormation.
 - Pipeline de Jenkins para construir y desplegar.
-- Evidencias de los laboratorios 01 a 06, con el Lab 05 pendiente de ejecución.
+- Evidencias de los laboratorios 01 a 06.
 - Backup y restauración de RDS.
 - Auditoría de seguridad y análisis de costos.
 
@@ -127,7 +127,7 @@ La conclusión operativa es que el ALB no se puede pausar. Para cumplir el presu
 | Lab 02: EC2, SSH y puerto 8080 | Completo |
 | Lab 03: Docker en EC2 | Completo |
 | Lab 04: Jenkins y primer despliegue | Completo |
-| Lab 05: CloudFormation create/destroy | Documentado; ejecución pendiente |
+| Lab 05: CloudFormation create/destroy | Completo: 32 s create, 62 s delete, 32 s recreate |
 | Lab 06: auditoría de seguridad | Completo |
 
 ## 8. Evidencias
@@ -153,13 +153,12 @@ La conclusión operativa es que el ALB no se puede pausar. Para cumplir el presu
 - Las cuentas demo son débiles.
 - El laboratorio no permite crear roles IAM propios.
 - Cost Explorer no ofrece el desglose por servicio; el costo parcial se toma del widget de la consola.
-- El Lab 05 queda pendiente de ejecución.
 
 ## 10. Conclusiones
 
 VulkanStore cumple el flujo de compra, la administración, la persistencia y la infraestructura reproducible. La demo funciona en AWS con RDS cifrado, S3 privado, Secrets Manager y un ALB con health checks. La seguridad de la demo está documentada con hallazgos reales, correcciones en código y excepciones explícitas. El costo parcial al 10 de diciembre se mantiene por debajo de USD 20, siempre que el stack se borre al terminar las sesiones.
 
-El trabajo futuro incluye habilitar CloudFront, agregar TLS en el ALB, configurar rotación de secretos, activar Flow Logs y CloudTrail, y ejecutar la prueba formal de create/destroy del Lab 05.
+El trabajo futuro incluye habilitar CloudFront, agregar TLS en el ALB, configurar rotación de secretos y activar Flow Logs y CloudTrail.
 
 ## 11. Referencias
 

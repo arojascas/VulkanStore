@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Laboratorio 05 de VulkanStore. Stack de prueba para demostrar create,
+  delete y recreate con CloudFormation. No forma parte de la demo.
+Parameters:
+  NombreEquipo:
+    Type: String
+    Default: vulkanstore-lab05
+    MinLength: 3
+    MaxLength: 40
+    AllowedPattern: "[a-z0-9-]+"
+    Description: Prefijo de los recursos del laboratorio.
+Resources:
+  BucketPrueba:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${NombreEquipo}-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - {Key: Curso, Value: GTN-2026-2}
+        - {Key: Equipo, Value: VulkanStore}
+        - {Key: Laboratorio, Value: "05"}
+  TopicoPrueba:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${NombreEquipo}-topic"
+      Tags:
+        - {Key: Curso, Value: GTN-2026-2}
+        - {Key: Equipo, Value: VulkanStore}
+        - {Key: Laboratorio, Value: "05"}
+Outputs:
+  BucketName:
+    Value: !Ref BucketPrueba
+  TopicArn:
+    Value: !Ref TopicoPrueba
+  StackName:
+    Value: !Ref AWS::StackName

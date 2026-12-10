@@ -169,7 +169,7 @@ Excepciones aceptadas:
 | Lab 02: EC2, SSH y puerto 8080 | `evidencias/lab02-ec2/` |
 | Lab 03: Docker en EC2 | `evidencias/lab03-docker/` |
 | Lab 04: Jenkins y primer despliegue | `evidencias/lab04-jenkins/` |
-| Lab 05: CloudFormation create/destroy | `evidencias/lab05-cloudformation/` (documento base, ejecución pendiente) |
+| Lab 05: CloudFormation create/destroy | `evidencias/lab05-cloudformation/` |
 | Lab 06: auditoría de seguridad | `evidencias/lab06-seguridad/` |
 | Hito 3: VPC, RDS, ECS, ALB y S3 | `evidencias/hito3-aws/` |
 | Backup y restore de RDS | `evidencias/rds-backup-restore/` |

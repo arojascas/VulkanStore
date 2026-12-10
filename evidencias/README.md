@@ -8,7 +8,7 @@ Evidencias organizadas por laboratorio y por hito. Las capturas están en PNG y 
 | `lab02-ec2/` | Instancia Debian, Security Group, SSH y página en el puerto 8080 | Completo |
 | `lab03-docker/` | Imágenes, Compose, health checks y contenedor de prueba en EC2 | Completo |
 | `lab04-jenkins/` | Pipeline, stages y URL pública del primer despliegue | Completo |
-| `lab05-cloudformation/` | Documento base del create/destroy | Ejecución pendiente |
+| `lab05-cloudformation/` | Create, delete y recreate con tiempos y capturas | Completo |
 | `lab06-seguridad/` | Auditoría de IAM, puertos, cifrado, credenciales y evidencias | Completo |
 | `hito3-aws/` | VPC, RDS, ECS, ALB, S3 y bloqueo de CloudFront | Completo |
 | `rds-backup-restore/` | Snapshot, pérdida simulada, restore y verificación de pedidos | Completo |

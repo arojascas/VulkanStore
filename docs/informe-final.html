@@ -63,7 +63,7 @@
 <li>Persistencia de pedidos ante fallos, con idempotencia.</li>
 <li>Infraestructura reproducible con CloudFormation.</li>
 <li>Pipeline de Jenkins para construir y desplegar.</li>
-<li>Evidencias de los laboratorios 01 a 06, con el Lab 05 pendiente de ejecución.</li>
+<li>Evidencias de los laboratorios 01 a 06.</li>
 <li>Backup y restauración de RDS.</li>
 <li>Auditoría de seguridad y análisis de costos.</li>
 </ul>
@@ -234,7 +234,7 @@ S3 privado (assets, versionado y SSE-S3)
 </tr>
 <tr>
 <td>Lab 05: CloudFormation create/destroy</td>
-<td>Documentado; ejecución pendiente</td>
+<td>Completo: 32 s create, 62 s delete, 32 s recreate</td>
 </tr>
 <tr>
 <td>Lab 06: auditoría de seguridad</td>
@@ -298,11 +298,10 @@ S3 privado (assets, versionado y SSE-S3)
 <li>Las cuentas demo son débiles.</li>
 <li>El laboratorio no permite crear roles IAM propios.</li>
 <li>Cost Explorer no ofrece el desglose por servicio; el costo parcial se toma del widget de la consola.</li>
-<li>El Lab 05 queda pendiente de ejecución.</li>
 </ul>
 <h2>10. Conclusiones</h2>
 <p>VulkanStore cumple el flujo de compra, la administración, la persistencia y la infraestructura reproducible. La demo funciona en AWS con RDS cifrado, S3 privado, Secrets Manager y un ALB con health checks. La seguridad de la demo está documentada con hallazgos reales, correcciones en código y excepciones explícitas. El costo parcial al 10 de diciembre se mantiene por debajo de USD 20, siempre que el stack se borre al terminar las sesiones.</p>
-<p>El trabajo futuro incluye habilitar CloudFront, agregar TLS en el ALB, configurar rotación de secretos, activar Flow Logs y CloudTrail, y ejecutar la prueba formal de create/destroy del Lab 05.</p>
+<p>El trabajo futuro incluye habilitar CloudFront, agregar TLS en el ALB, configurar rotación de secretos y activar Flow Logs y CloudTrail.</p>
 <h2>11. Referencias</h2>
 <ul>
 <li>Repositorio: <a href="https://github.com/arojascas/VulkanStore">https://github.com/arojascas/VulkanStore</a></li>
