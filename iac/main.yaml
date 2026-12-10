@@ -308,6 +308,24 @@ Resources:
         - {Key: Proyecto, Value: VulkanStore}
         - {Key: Ambiente, Value: !Ref Ambiente}
 
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt FrontendBucket.Arn
+              - !Sub "${FrontendBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
   BackendRepository:
     Type: AWS::ECR::Repository
     Properties:

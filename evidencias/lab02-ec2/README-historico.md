@@ -87,7 +87,7 @@ cat > index.html << 'EOF'
         </div>
         
         <p><strong>Equipo:</strong> Grupo 04 - GTN 2026-2</p>
-        <p><strong>Integrantes:</strong> Alejandro Rojas, Juan Sebastián Rios</p>
+        <p><strong>Integrantes:</strong> Alejandro Rojas Casas, Juan Sebastian Rios Chalarca</p>
     </div>
 </body>
 </html>

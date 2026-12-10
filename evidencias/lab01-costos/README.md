@@ -42,7 +42,7 @@ Conciliación:
 | Menos 10 GB de RDS (el stack real) | -1.15 |
 | **Total con ALB de 200 h y 10 GB** | **18.99** |
 
-El valor de `docs/costos.md` (USD 18.98) coincide con la última fila.
+El valor de `docs/costos.md` (USD 18.99) coincide con la última fila.
 
 ## Qué significa para el presupuesto
 

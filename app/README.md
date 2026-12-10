@@ -86,7 +86,7 @@ Comandos útiles:
     docker compose down
     docker compose down -v
 
-down detiene los contenedores y conserva el volumen. down -v borra la base y los datos. El Compose local es para demostración; RDS cifrado, ECS, ALB y CloudFront se implementan en los pasos 17 y 19. En ECS, las migraciones deben ejecutarse como una tarea aparte, no en cada instancia.
+down detiene los contenedores y conserva el volumen. down -v borra la base y los datos. El Compose local es para demostración. En AWS, RDS cifrado, ECS y ALB están desplegados; CloudFront está bloqueado por AWS Academy y el frontend se sirve desde ECS. Ver el README principal y `docs/despliegue-aws.md`. En ECS, las migraciones deben ejecutarse como una tarea aparte, no en cada instancia.
 
 ## Pruebas
 
@@ -121,8 +121,8 @@ Revisar siempre la migración generada antes de aplicarla. No ejecutar `db downg
 ## Límites de esta entrega
 
 - El servidor de Flask es solo para desarrollo; para la demo local usar Docker Compose.
-- El Dockerfile empaqueta src, migrations y el entrypoint. El Compose local usa SQLite en un volumen; RDS y ECS se configuran en los pasos 17 y 19.
-- Jenkins y la infraestructura AWS se completan en los pasos 19 y 20.
+- El Dockerfile empaqueta src, migrations y el entrypoint. El Compose local usa SQLite en un volumen; la demo en AWS usa RDS y ECS.
+- Jenkins y la infraestructura AWS están desplegados. Ver `docs/despliegue-aws.md` y `evidencias/lab04-jenkins/`.
 - La API de pedidos es pública y CORS no es autenticación ni protección contra abuso. No exponer este servidor local a Internet.
 - Usar solo datos ficticios en desarrollo y pruebas. Los datos reales de compradores deben ir al RDS cifrado del entorno definitivo.
 - No hay pagos ni correos salientes. Autenticación, administración e idempotencia están implementadas (pasos 9, 10 y 11).

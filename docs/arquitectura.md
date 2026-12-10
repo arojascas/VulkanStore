@@ -6,7 +6,7 @@ El proyecto separa dos escenarios:
 
 | Escenario | Uso | Disponibilidad | Costo estimado |
 |---|---|---|---:|
-| Demo temporal | Entrega y laboratorios | Single-AZ, una task por servicio | $18.98 con dos EC2 de labs |
+| Demo temporal | Entrega y laboratorios | Single-AZ, una task por servicio | $18.99 con dos EC2 de labs |
 | Diseño objetivo | Referencia de producción | Dos AZ, dos o más tasks, RDS Multi-AZ | Fuera del presupuesto |
 
 La demo es el despliegue presupuestado. El diseño objetivo cumple el paso 14 y aparece en `docs/arquitectura.png`.
@@ -31,11 +31,11 @@ El standby de RDS permite failover. No es una réplica de lectura.
 ## Despliegue de demo
 
 ```text
-Usuarios ──HTTPS──> ALB público ──> dos tasks ECS: frontend y backend
+Usuarios ──HTTP──> ALB público ──> dos tasks ECS: frontend y backend
                                           │
                                 RDS Single-AZ privado
 
-CloudFront ──OAC──> S3 privado
+S3 privado ──assets──> frontend ECS (CloudFront bloqueado)
 ```
 
 Las tasks usan IP pública para descargar imágenes y enviar logs. Sus Security Groups solo permiten entrada desde el ALB. Esta excepción evita el costo del NAT Gateway.
@@ -44,7 +44,7 @@ El stack completo existe unas 200 horas al mes. CloudFormation lo borra al termi
 
 ### Desviación temporal: CloudFront bloqueado
 
-La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para no dejar la demo sin frontend, se desplegaron dos servicios ECS Fargate detrás del ALB: `/*` va al frontend Nginx y `/api/*` va al backend. El bucket S3 privado ya contiene los assets y queda listo para cuando se habilite CloudFront. Esta desviación se documenta en `docs/despliegue-aws.md` y en las evidencias.
+La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para no dejar la demo sin frontend, se desplegaron dos servicios ECS Fargate detrás del ALB: `/*` va al frontend Nginx y `/api/*` va al backend. El bucket S3 privado ya contiene los assets. Para habilitar CloudFront falta agregar la política OAC. Esta desviación se documenta en `docs/despliegue-aws.md` y en las evidencias.
 
 ## Componentes
 
@@ -62,10 +62,10 @@ La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para 
 
 - VPC: `10.0.0.0/16`.
 - ALB: subred pública con ruta al Internet Gateway.
-- Demo: task en subred pública, sin entrada directa desde Internet.
+- Demo: una task por servicio en subred pública, sin entrada directa desde Internet.
 - Diseño objetivo: tasks en subredes privadas A y B.
 - RDS: subred privada sin IP pública.
-- S3: bucket privado accesible desde CloudFront mediante OAC.
+- S3: bucket privado. En el diseño objetivo se accede desde CloudFront con OAC; en la demo el frontend se sirve desde ECS.
 
 ## Well-Architected
 
@@ -95,7 +95,7 @@ No se afirma un RTO sin una medición.
 - Sin NAT Gateway.
 - Stack no disponible fuera de las sesiones programadas.
 
-Estas excepciones mantienen el costo estimado en $18.98 con las dos EC2 de laboratorio.
+Estas excepciones mantienen el costo estimado en $18.99 con las dos EC2 de laboratorio.
 
 ## Entregables
 

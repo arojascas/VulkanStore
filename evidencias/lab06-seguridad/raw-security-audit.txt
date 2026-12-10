@@ -1,0 +1,92 @@
+VulkanStore - auditoría de seguridad
+Fecha: 2026-12-10
+Cuenta: 922140362944
+Región: us-east-1
+
+Comandos ejecutados en AWS CloudShell:
+  aws sts get-caller-identity
+  aws cloudformation describe-stacks --stack-name vulkanstore-demo
+  aws rds describe-db-instances --db-instance-identifier vulkanstore-postgres
+  aws ec2 describe-security-groups --filters Name=vpc-id,Values=vpc-09315589ca61d2ea7
+  aws s3api get-public-access-block --bucket vulkanstore-922140362944-us-east-1
+  aws s3api get-bucket-encryption --bucket vulkanstore-922140362944-us-east-1
+  aws s3api get-bucket-versioning --bucket vulkanstore-922140362944-us-east-1
+  aws secretsmanager list-secrets
+  aws logs describe-log-groups --log-group-name-prefix /ecs/vulkanstore-demo
+  aws ec2 describe-flow-logs
+  aws cloudtrail describe-trails
+  aws iam get-role --role-name LabRole
+
+== IDENTIDAD ==
+{
+  "UserId": "AROA5NM6ZJDABRCFFKOJH:user5412645=arojascas@unal.edu.co",
+  "Account": "922140362944",
+  "Arn": "arn:aws:sts::922140362944:assumed-role/voclabs/user5412645=arojascas@unal.edu.co"
+}
+
+== RDS ==
+{
+  "Identifier": "vulkanstore-postgres",
+  "Class": "db.t3.micro",
+  "Engine": "postgres",
+  "Version": "18.3",
+  "Storage": 10,
+  "StorageType": "gp2",
+  "Encrypted": true,
+  "Public": false,
+  "MultiAZ": false,
+  "BackupRetention": 7,
+  "AutoMinor": false,
+  "DeletionProtection": false,
+  "SubnetGroup": "vulkanstore-demo-dbsubnetgroup-5y2nsers6pj3",
+  "SGs": ["sg-02e47ec26ef0b3e79"],
+  "Endpoint": "vulkanstore-postgres.c3vb44bfmxbi.us-east-1.rds.amazonaws.com"
+}
+
+== SECURITY GROUPS ==
+vulkanstore-sg-alb   sg-0d57d295ecaa36f64   entrada 80/tcp desde 0.0.0.0/0
+vulkanstore-sg-ecs   sg-0af112ac65482c248   entrada 80/tcp y 8000/tcp desde sg-0d57d295ecaa36f64
+vulkanstore-sg-rds   sg-02e47ec26ef0b3e79   entrada 5432/tcp desde sg-0af112ac65482c248
+vulkanstore-jenkins-sg sg-04c3f02abffedd356
+vulkanstore-lab-sg-3  sg-046549f16649390bb   SSH y 8080 restringidos a la IP del estudiante
+
+== S3 ==
+Bucket: vulkanstore-922140362944-us-east-1
+PublicAccessBlock: BlockPublicAcls=true, BlockPublicPolicy=true,
+                   IgnorePublicAcls=true, RestrictPublicBuckets=true
+Encryption: SSE-S3 (AES256)
+Versioning: Enabled
+Bucket policy: DenyInsecureTransport (agregada en este PR)
+
+== SECRETS MANAGER ==
+Secreto: DBSecret-4SAY2ttVpDvn
+Descripción: URL de conexión de VulkanStore a RDS
+Uso: variable DATABASE_URL en la definición de tarea de ECS
+
+== LOGS ==
+Grupo: /ecs/vulkanstore-demo
+Retención: 7 días
+Cifrado KMS propio: no
+
+== FLOW LOGS / CLOUDTRAIL ==
+Flow Logs: ninguno
+CloudTrail propio: ninguno; AWS Academy administra la cuenta
+
+== IAM ==
+Rol de ejecución de ECS: LabRole
+Políticas administradas: AmazonEKSClusterPolicy, AmazonEKSWorkerNodePolicy,
+AmazonSSMManagedInstanceCore y políticas de cliente.
+Hallazgo: el rol es amplio, pero AWS Academy no permite crear roles propios.
+
+== COSTOS ==
+Costo del mes al 2026-12-10: USD 9.14
+Previsión de fin de mes: USD 13.04
+Presupuesto de Academy: USD 21 de 50
+Cost Explorer por servicio: restringido para la cuenta de Academy
+
+== RESULTADO ==
+23 controles revisados.
+13 cumplen.
+2 corregidos: cabeceras de seguridad y política TLS de S3.
+7 excepciones aceptadas.
+1 fuera de alcance: MFA y cuenta root, administradas por AWS Academy.
