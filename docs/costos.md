@@ -76,7 +76,7 @@ La demo real usa dos servicios ECS Fargate (frontend y backend) y dos EC2 `t3.mi
 
 Margen estimado: **$1.01** si ambos EC2 y el stack se mantienen 200 horas. Para el laboratorio se borran al terminar.
 
-**Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-03.
+**Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-09; cálculo manual base del 2026-12-03.
 
 ## Verificación con el Pricing Calculator
 

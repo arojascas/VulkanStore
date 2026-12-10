@@ -64,7 +64,7 @@ La demo usa una sola zona de disponibilidad. El diseño objetivo con dos zonas, 
 
 ## 4. Seguridad
 
-La auditoría completa está en `evidencias/lab06-seguridad/README.md`. Se revisaron 22 controles: 13 cumplen, 2 se corrigieron y 7 se aceptaron como excepciones de la demo.
+La auditoría completa está en `evidencias/lab06-seguridad/README.md`. Se revisaron 23 controles: 13 cumplen, 2 se corrigieron, 7 se aceptaron como excepciones de la demo y 1 queda fuera de alcance.
 
 Controles que cumplen:
 

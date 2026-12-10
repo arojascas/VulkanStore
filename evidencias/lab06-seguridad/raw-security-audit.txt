@@ -85,7 +85,8 @@ Presupuesto de Academy: USD 21 de 50
 Cost Explorer por servicio: restringido para la cuenta de Academy
 
 == RESULTADO ==
-22 controles revisados.
+23 controles revisados.
 13 cumplen.
 2 corregidos: cabeceras de seguridad y política TLS de S3.
 7 excepciones aceptadas.
+1 fuera de alcance: MFA y cuenta root, administradas por AWS Academy.

@@ -10,10 +10,11 @@ La revisión cubre IAM, puertos y Security Groups, cifrado, manejo de credencial
 
 | Métrica | Valor |
 |---|---:|
-| Controles revisados | 22 |
+| Controles revisados | 23 |
 | Controles que cumplen | 13 |
 | Controles corregidos | 2 |
 | Excepciones aceptadas | 7 |
+| Fuera de alcance | 1 |
 
 No se encontraron hallazgos críticos abiertos. Los dos controles corregidos se aplicaron en este PR: cabeceras de seguridad en el frontend y política TLS obligatoria en el bucket S3.
 
