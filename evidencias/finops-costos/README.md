@@ -1,4 +1,4 @@
-# FinOps: costos reales de diciembre 2026
+# FinOps: costos de diciembre 2026 (corte al 10)
 
 ## Fuente de los datos
 
