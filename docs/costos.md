@@ -61,7 +61,7 @@ El diseño objetivo usa dos AZ, dos tasks, RDS Multi-AZ y salida privada mediant
 2. Borrar ALB, ECS y RDS al terminar.
 3. Conservar solo evidencias y recursos estáticos necesarios.
 4. Mantener logs durante siete días.
-5. Comparar esta estimación con el costo real en la sección de costos de diciembre.
+5. Comparar esta estimación con el costo parcial en la sección de costos de diciembre.
 
 ## Ajuste por la demo desplegada
 

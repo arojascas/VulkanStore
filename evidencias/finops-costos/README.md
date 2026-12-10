@@ -2,7 +2,7 @@
 
 ## Fuente de los datos
 
-La cuenta de AWS Academy no permite ver facturas ni el desglose por servicio en Cost Explorer. La página `Facturas` responde con `Necesita permisos` y `ce:ListCostAllocationTags` devuelve `AccessDenied`. Por eso el costo real se toma del widget `Costo y uso` de la consola y del presupuesto de AWS Academy.
+La cuenta de AWS Academy no permite ver facturas ni el desglose por servicio en Cost Explorer. La página `Facturas` responde con `Necesita permisos` y `ce:ListCostAllocationTags` devuelve `AccessDenied`. Por eso el costo parcial se toma del widget `Costo y uso` de la consola y del presupuesto de AWS Academy.
 
 - Cuenta: `922140362944`.
 - Región: `us-east-1`.
