@@ -67,6 +67,8 @@ No se encontraron hallazgos críticos abiertos. Los dos controles corregidos se 
 
 Las dos correcciones son de bajo riesgo y no cambian el contrato de la aplicación. La política de S3 se aplica en el siguiente `update-stack`; las cabeceras se publican en el siguiente build del frontend.
 
+PR: [#24](https://github.com/arojascas/VulkanStore/pull/24).
+
 ## Evidencia
 
 - `raw-security-audit.txt`: resumen legible de identidad, RDS, Security Groups, S3, Secrets Manager, CloudWatch, Flow Logs, CloudTrail, IAM y costos.

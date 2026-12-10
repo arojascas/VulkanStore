@@ -49,6 +49,10 @@ El presupuesto de Academy (**USD 21 de 50**) es un acumulado del laboratorio y n
 3. Vaciar el bucket S3 antes de borrar el stack para evitar errores de CloudFormation.
 4. Revisar que no queden instancias EC2 de otros proyectos encendidas.
 
+## Referencia
+
+PR: [#24](https://github.com/arojascas/VulkanStore/pull/24).
+
 ## Lectura para el presupuesto
 
 Con el ritmo actual, diciembre cerraría en **USD 13.04**, por debajo del objetivo de **USD 20**. Si el stack se dejara todo el mes con el ALB activo, el escenario del Calculator sube a **USD 32.11** y supera el presupuesto. La conclusión operativa es la misma: el stack debe borrarse al terminar cada sesión.
