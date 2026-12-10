@@ -40,7 +40,7 @@ El presupuesto de Academy (**USD 21 de 50**) es un acumulado del laboratorio y n
 3. RDS usa 10 GB, el mínimo de la plantilla, no los 20 GB del Calculator.
 4. CloudWatch conserva logs siete días.
 5. El stack se crea y se borra con CloudFormation. No queda encendido entre sesiones.
-6. Las dos EC2 de laboratorio se apagan cuando terminan las capturas. Son `t3.micro` y su costo es bajo, pero no deben quedar encendidas sin uso.
+6. Quedan por apagar las dos EC2 de laboratorio cuando terminen las capturas. Son `t3.micro` y su costo es bajo, pero no deben quedar encendidas sin uso. Al cierre siguen encendidas para la demo.
 
 ## Optimizaciones programadas para el cierre
 
