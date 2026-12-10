@@ -11,9 +11,9 @@ Tienda virtual de productos institucionales de la facultad. Proyecto del curso G
 | URL de la demo | http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com |
 | Stack | `vulkanstore-demo` en `us-east-1` |
 | Cuenta | `922140362944` |
-| Costo real de diciembre | USD 9.14 al 2026-12-10; previsión USD 13.04 |
+| Costo parcial de diciembre | USD 9.14 al 2026-12-10; previsión USD 13.04 |
 | Estimación de la demo | USD 18.99 con 200 h y 10 GB |
-| Pruebas | 170 aprobadas y 2 omitidas en SQLite; 172 aprobadas en PostgreSQL |
+| Pruebas | 170 aprobadas y 2 omitidas en SQLite; concurrencia real pendiente en PostgreSQL |
 | Documento de cierre | `docs/informe-final.md` y `docs/informe-final.pdf` |
 
 La demo es temporal. El stack se crea para las sesiones y se borra al terminar para no dejar el ALB y RDS encendidos todo el mes.
@@ -47,7 +47,7 @@ La demo usa una sola zona de disponibilidad para mantenerse dentro del presupues
 
 ### Excepciones de AWS Academy
 
-- CloudFront está bloqueado. El frontend se sirve desde ECS y el bucket S3 queda listo para cuando se habilite.
+- CloudFront está bloqueado. El frontend se sirve desde ECS y el bucket S3 contiene los assets; falta agregar la política OAC cuando se habilite CloudFront.
 - No se pueden crear roles IAM personalizados. ECS usa `LabRole`.
 - La demo usa HTTP porque no hay dominio propio ni certificado TLS.
 
@@ -107,7 +107,7 @@ Frontend en `http://localhost:8080` y backend en `http://localhost:8000`.
 .\.venv\Scripts\python.exe -m pytest -c app/pytest.ini -q
 ```
 
-Resultado de referencia: **170 pruebas aprobadas y 2 omitidas** en SQLite. En PostgreSQL aislado se ejecutaron **172 pruebas aprobadas**. La evidencia está en `evidencias/pruebas/`.
+Resultado de referencia: **170 pruebas aprobadas y 2 omitidas** en SQLite. Las dos pruebas de concurrencia real se ejecutan en PostgreSQL con `TEST_DATABASE_URL`; no se adjunta una salida de PostgreSQL en este cierre. La evidencia está en `evidencias/pruebas/`.
 
 ## Despliegue en AWS
 
@@ -135,7 +135,7 @@ El detalle está en `docs/costos.md` y `evidencias/finops-costos/README.md`.
 | Estimación de la demo con 200 h y 10 GB | 18.99 |
 | Estimación con 20 GB | 20.14 |
 | Calculator con ALB 24/7 | 32.11 |
-| Costo real de diciembre al 2026-12-10 | 9.14 |
+| Costo parcial al 2026-12-10 | 9.14 |
 | Previsión de fin de mes | 13.04 |
 
 El ALB no se puede pausar. La única forma de mantener el costo bajo es borrar el stack cuando no se usa. El snapshot de RDS se conserva hasta terminar la sustentación y luego se borra.

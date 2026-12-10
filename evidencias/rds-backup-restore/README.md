@@ -1,7 +1,7 @@
 # Lab: RDS Backup y Restore
 
 **Estado:** completado el 2026-12-09.
-**Responsable:** Alejandro Rojas.
+**Responsable:** Alejandro Rojas Casas.
 **Cuenta AWS:** 922140362944, región us-east-1.
 **Stack:** vulkanstore-demo.
 

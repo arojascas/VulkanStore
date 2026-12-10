@@ -6,16 +6,19 @@ La estimación corresponde a una **demo temporal**, no a un servicio estable.
 
 - Región: `us-east-1`.
 - Stack activo: 200 horas al mes.
-- Una task Fargate: 0.25 vCPU y 0.5 GB.
+- Escenario base: una task Fargate de 0.25 vCPU y 0.5 GB.
 - RDS PostgreSQL `db.t3.micro` Single-AZ.
 - ALB creado y borrado junto con el stack.
 - Sin NAT Gateway: la task usa IP pública y solo acepta tráfico del Security Group del ALB.
-- S3, CloudFront y almacenamiento RDS permanecen durante el mes.
+- Escenario base: S3, CloudFront y almacenamiento RDS permanecen durante el mes.
+- Demo final: dos tasks Fargate, sin CloudFront y con dos EC2 de laboratorio.
 - AWS Academy no permite Reserved Instances.
 
 El ALB no se puede pausar. Las 200 horas exigen borrar el stack cuando termina cada sesión, como pide el Lab 05.
 
-## Estimación mensual de la demo
+## Escenario base inicial (una task y CloudFront)
+
+Esta tabla es la estimación inicial. No es la demo final: al bloquearse CloudFront se agregó un segundo servicio ECS y el total ajustado pasó a USD 18.99.
 
 | Recurso | Cálculo | USD/mes |
 |---|---:|---:|
@@ -45,12 +48,12 @@ El ALB no se puede pausar. Las 200 horas exigen borrar el stack cuando termina c
 | Concepto | Valor |
 |---|---:|
 | Presupuesto | $20.00 |
-| Demo temporal | $13.20 |
+| Escenario base inicial | $13.20 |
 | Margen | $6.80 |
 
 ## Diseño objetivo fuera del presupuesto
 
-El diseño objetivo usa dos AZ, dos tasks, RDS Multi-AZ y salida privada mediante NAT o VPC endpoints. Ese diseño supera el presupuesto académico y no forma parte de la estimación de $13.20.
+El diseño objetivo usa dos AZ, dos tasks, RDS Multi-AZ y salida privada mediante NAT o VPC endpoints. Ese diseño supera el presupuesto académico y no forma parte del escenario base.
 
 ## Control de costo
 
@@ -67,7 +70,7 @@ La demo real usa dos servicios ECS Fargate (frontend y backend) y dos EC2 `t3.mi
 | Recurso | USD/mes estimado |
 |---|---:|
 | RDS, incluido almacenamiento | $4.75 |
-| ALB | $4.51 |
+| ALB | $4.52 |
 | 2 tasks Fargate | $4.94 |
 | S3 | $0.12 |
 | CloudWatch | $0.50 |
@@ -102,7 +105,7 @@ AWS Academy no expone facturas ni el desglose por servicio: la página `Facturas
 | Estimación de la demo, 200 h y 10 GB | USD 18.99 |
 | Diferencia entre previsión y estimación | -USD 5.95 |
 
-El costo real es de toda la cuenta e incluye las EC2 de los laboratorios y otros recursos del entorno, como dos instancias de otros proyectos. La previsión queda por debajo de la estimación porque el stack se desplegó el 6 de diciembre y no ha consumido las 200 horas completas. Si el ALB se dejara 730 horas, el escenario del Calculator sube a USD 32.11 y supera el presupuesto.
+El costo parcial es de toda la cuenta e incluye las EC2 de los laboratorios y otros recursos del entorno, como dos instancias de otros proyectos. La previsión queda por debajo de la estimación porque el stack se desplegó el 6 de diciembre y no ha consumido las 200 horas completas. Si el ALB se dejara 730 horas, el escenario del Calculator sube a USD 32.11 y supera el presupuesto.
 
 Cost Explorer de la cuenta miembro devuelve importes cercanos a cero y una previsión de USD 3.90. La consola muestra USD 13.04. La diferencia viene de la consolidación de facturación de Academy. Se usa el widget de la consola como dato visible, no como desglose por servicio.
 

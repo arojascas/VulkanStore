@@ -8,7 +8,7 @@
 
 VulkanStore es una tienda virtual para productos institucionales de la facultad. El proyecto implementa catálogo, carrito, checkout, pedidos idempotentes, consulta de estado y administración por roles. La aplicación se despliega en AWS con frontend y backend separados en ECS Fargate, base de datos PostgreSQL cifrada en RDS, bucket S3 privado, Secrets Manager y un Application Load Balancer.
 
-La demo está disponible en http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com mientras el stack `vulkanstore-demo` exista. El costo real de diciembre fue de USD 9.14 al día 10, con una previsión de USD 13.04 para fin de mes. La estimación de la demo con 200 horas es USD 18.99, por debajo del presupuesto de USD 20. El escenario con el ALB encendido todo el mes sube a USD 32.11, por eso el stack se borra después de cada sesión.
+La demo está disponible en http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com mientras el stack `vulkanstore-demo` exista. El costo parcial al 10 de diciembre fue de USD 9.14, con una previsión de USD 13.04 para fin de mes. La estimación de la demo con 200 horas es USD 18.99, por debajo del presupuesto de USD 20. El escenario con el ALB encendido todo el mes sube a USD 32.11, por eso el stack se borra después de cada sesión.
 
 ## 2. Alcance
 
@@ -21,7 +21,7 @@ El proyecto cubre los siguientes entregables:
 - Persistencia de pedidos ante fallos, con idempotencia.
 - Infraestructura reproducible con CloudFormation.
 - Pipeline de Jenkins para construir y desplegar.
-- Evidencias de los laboratorios 01 a 06.
+- Evidencias de los laboratorios 01 a 06, con el Lab 05 pendiente de ejecución.
 - Backup y restauración de RDS.
 - Auditoría de seguridad y análisis de costos.
 
@@ -76,10 +76,12 @@ Controles que cumplen:
 - SSH de la EC2 de laboratorio restringido a la IP del estudiante.
 - Escaneo de imágenes ECR al publicar.
 
-Correcciones aplicadas:
+Correcciones en código:
 
 - Cabeceras de seguridad en Nginx: `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`.
 - Política S3 que rechaza peticiones sin TLS.
+
+Las dos correcciones están en el repositorio y se publican en el siguiente build del frontend y en el siguiente `update-stack`.
 
 Excepciones aceptadas:
 
@@ -97,7 +99,7 @@ Excepciones aceptadas:
 | Estimación con 200 h y 10 GB | 18.99 |
 | Estimación con 200 h y 20 GB | 20.14 |
 | Calculator con ALB 24/7 | 32.11 |
-| Costo real al 2026-12-10 | 9.14 |
+| Costo parcial al 2026-12-10 | 9.14 |
 | Previsión de fin de mes | 13.04 |
 
 La estimación de 18.99 incluye RDS, ALB, dos tareas Fargate, S3, CloudWatch y dos EC2 de laboratorio durante 200 horas. La previsión real es menor porque el stack se desplegó el 6 de diciembre y no ha consumido el mes completo. El presupuesto del laboratorio muestra USD 21 de 50 consumidos.
@@ -107,7 +109,7 @@ La conclusión operativa es que el ALB no se puede pausar. Para cumplir el presu
 ## 6. Pruebas y confiabilidad
 
 - **170 pruebas aprobadas y 2 omitidas** en SQLite.
-- **172 pruebas aprobadas** en PostgreSQL 17.
+- Las dos pruebas de concurrencia real se ejecutan en PostgreSQL con `TEST_DATABASE_URL`; no se adjunta salida de PostgreSQL en este cierre.
 - Creación de pedidos en una transacción con descuento condicional de stock.
 - Idempotencia con `solicitud_id`: el reintento devuelve el mismo pedido y no descuenta stock dos veces.
 - Bloqueo de administración sin sesión y separación de roles.
@@ -150,12 +152,12 @@ La conclusión operativa es que el ALB no se puede pausar. Para cumplir el presu
 - Hay una sola tarea por servicio.
 - Las cuentas demo son débiles.
 - El laboratorio no permite crear roles IAM propios.
-- Cost Explorer no ofrece el desglose por servicio; el costo real se toma del widget de la consola.
+- Cost Explorer no ofrece el desglose por servicio; el costo parcial se toma del widget de la consola.
 - El Lab 05 queda pendiente de ejecución.
 
 ## 10. Conclusiones
 
-VulkanStore cumple el flujo de compra, la administración, la persistencia y la infraestructura reproducible. La demo funciona en AWS con RDS cifrado, S3 privado, Secrets Manager y un ALB con health checks. La seguridad de la demo está documentada con hallazgos reales, correcciones aplicadas y excepciones explícitas. El costo real de diciembre se mantiene por debajo de USD 20, siempre que el stack se borre al terminar las sesiones.
+VulkanStore cumple el flujo de compra, la administración, la persistencia y la infraestructura reproducible. La demo funciona en AWS con RDS cifrado, S3 privado, Secrets Manager y un ALB con health checks. La seguridad de la demo está documentada con hallazgos reales, correcciones en código y excepciones explícitas. El costo parcial al 10 de diciembre se mantiene por debajo de USD 20, siempre que el stack se borre al terminar las sesiones.
 
 El trabajo futuro incluye habilitar CloudFront, agregar TLS en el ALB, configurar rotación de secretos, activar Flow Logs y CloudTrail, y ejecutar la prueba formal de create/destroy del Lab 05.
 

@@ -7,7 +7,7 @@ La cuenta de AWS Academy no permite ver facturas ni el desglose por servicio en 
 - Cuenta: `922140362944`.
 - Región: `us-east-1`.
 - Fecha de corte: 2026-12-10.
-- Costo real del mes en curso: **USD 9.14**.
+- Costo parcial del mes en curso: **USD 9.14**.
 - Previsión de fin de mes: **USD 13.04**.
 - Presupuesto del laboratorio: **USD 21 de 50** consumidos.
 
@@ -22,7 +22,7 @@ La API de Cost Explorer de la cuenta miembro devuelve importes cercanos a cero y
 | Estimación de la demo con 10 GB y 200 h | 18.99 | `docs/costos.md` |
 | Estimación con 20 GB y 200 h | 20.14 | `docs/costos.md` |
 | Calculator con ALB 24/7 | 32.11 | `evidencias/lab01-costos/README.md` |
-| Costo real del mes en curso | 9.14 | Consola AWS, corte 2026-12-10 |
+| Costo parcial del mes en curso | 9.14 | Consola AWS, corte 2026-12-10 |
 | Previsión de fin de mes | 13.04 | Consola AWS |
 
 La previsión de **USD 13.04** queda **USD 5.95 por debajo** de la estimación de 18.99. La diferencia se explica por tres razones:

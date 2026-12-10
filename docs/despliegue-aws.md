@@ -26,7 +26,7 @@ El job `vulkanstore-pipeline` ejecuta:
 
 ## Limitaciones de AWS Academy
 
-- **CloudFront bloqueado.** El bucket S3 existe y contiene los assets, pero el frontend se sirve desde ECS. El paso 18 queda cerrado con la excepción documentada.
+- **CloudFront bloqueado.** El bucket S3 existe y contiene los assets, pero el frontend se sirve desde ECS. Falta la política OAC para cuando se habilite CloudFront. El paso 18 queda cerrado con la excepción documentada.
 - **Roles IAM personalizados bloqueados.** Se usa `LabRole` como execution role y `LabInstanceProfile` para las EC2.
 - **Cost Explorer y facturas restringidos.** La página de facturas responde `Necesita permisos`; el costo real se toma del widget de la consola y del presupuesto de Academy.
 - El stack y las instancias deben borrarse al terminar para no consumir presupuesto.

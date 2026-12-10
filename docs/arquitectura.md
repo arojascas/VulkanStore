@@ -44,7 +44,7 @@ El stack completo existe unas 200 horas al mes. CloudFormation lo borra al termi
 
 ### Desviación temporal: CloudFront bloqueado
 
-La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para no dejar la demo sin frontend, se desplegaron dos servicios ECS Fargate detrás del ALB: `/*` va al frontend Nginx y `/api/*` va al backend. El bucket S3 privado ya contiene los assets y queda listo para cuando se habilite CloudFront. Esta desviación se documenta en `docs/despliegue-aws.md` y en las evidencias.
+La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para no dejar la demo sin frontend, se desplegaron dos servicios ECS Fargate detrás del ALB: `/*` va al frontend Nginx y `/api/*` va al backend. El bucket S3 privado ya contiene los assets. Para habilitar CloudFront falta agregar la política OAC. Esta desviación se documenta en `docs/despliegue-aws.md` y en las evidencias.
 
 ## Componentes
 
@@ -62,10 +62,10 @@ La política de AWS Academy no permite `cloudfront:*` en este laboratorio. Para 
 
 - VPC: `10.0.0.0/16`.
 - ALB: subred pública con ruta al Internet Gateway.
-- Demo: task en subred pública, sin entrada directa desde Internet.
+- Demo: una task por servicio en subred pública, sin entrada directa desde Internet.
 - Diseño objetivo: tasks en subredes privadas A y B.
 - RDS: subred privada sin IP pública.
-- S3: bucket privado accesible desde CloudFront mediante OAC.
+- S3: bucket privado. En el diseño objetivo se accede desde CloudFront con OAC; en la demo el frontend se sirve desde ECS.
 
 ## Well-Architected
 

@@ -1,5 +1,7 @@
 # Instrucciones para crear el diagrama en draw.io
 
+> Diagrama objetivo con dos AZ, HTTPS y CloudFront. La demo desplegada usa HTTP, una sola AZ y el frontend en ECS porque AWS Academy bloquea CloudFront.
+
 ## Estructura completa (de arriba hacia abajo)
 
 ### 1. Internet y Usuarios
@@ -135,4 +137,4 @@
 
 ## Nota importante
 
-El diagrama muestra la arquitectura Multi-AZ ideal. En el README/costos aclarar que **la demo usará Single-AZ** por presupuesto (USD 19.72 vs USD 65+ Multi-AZ).
+El diagrama muestra la arquitectura Multi-AZ ideal. La demo usa Single-AZ por presupuesto y cuesta USD 18.99 con 200 horas. El diseño Multi-AZ queda como referencia y no se despliega.

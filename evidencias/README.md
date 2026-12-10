@@ -13,12 +13,12 @@ Evidencias organizadas por laboratorio y por hito. Las capturas están en PNG y 
 | `hito3-aws/` | VPC, RDS, ECS, ALB, S3 y bloqueo de CloudFront | Completo |
 | `rds-backup-restore/` | Snapshot, pérdida simulada, restore y verificación de pedidos | Completo |
 | `pruebas/` | Pruebas de fallo, idempotencia y salida de pytest | Completo |
-| `finops-costos/` | Costo real de diciembre, previsión y presupuesto de Academy | Completo |
+| `finops-costos/` | Costo parcial de diciembre, previsión y presupuesto de Academy | Completo |
 | `cierre/` | Capturas finales del catálogo, la API y el acceso administrativo | Completo |
 
 ## Lab 06
 
-La auditoría reemplaza el documento anterior, que contenía hallazgos hipotéticos. El estado real está en `lab06-seguridad/README.md`, con las correcciones aplicadas y las excepciones aceptadas.
+La auditoría reemplaza el documento anterior, que contenía hallazgos hipotéticos. El estado real está en `lab06-seguridad/README.md`, con las correcciones en código y las excepciones aceptadas.
 
 ## Cierre
 

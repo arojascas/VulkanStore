@@ -61,7 +61,7 @@ No se encontraron hallazgos críticos abiertos. Los dos controles corregidos se 
 | CloudTrail, VPC Flow Logs y WAF | No hay trail propio, flow logs ni WAF. AWS Academy no permite crear el rol necesario para Flow Logs y el costo de WAF no está en el presupuesto. | Media | Excepción aceptada |
 | Retención de logs | `RetentionInDays: 7` en `/ecs/vulkanstore-demo`. | Baja | Cumple |
 
-## Correcciones aplicadas
+## Correcciones en código
 
 1. `frontend/nginx.conf`: se agregaron `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` y `Permissions-Policy: geolocation=(), microphone=(), camera=()`.
 2. `iac/main.yaml`: se agregó `FrontendBucketPolicy` con la regla `DenyInsecureTransport`, que rechaza cualquier petición S3 sin TLS.
