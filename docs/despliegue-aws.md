@@ -2,19 +2,17 @@
 
 ## Estado
 
-Stack `vulkanstore-demo` desplegado en `us-east-1` el 2026-12-06.
+Stack `vulkanstore-demo` desplegado en `us-east-1`, cuenta `922140362944`. La demo está disponible mientras el stack exista.
 
-## Salidas del stack
+- ALB: http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com
+- VPC: `vpc-09315589ca61d2ea7` (`10.0.0.0/16`).
+- RDS: `vulkanstore-postgres.c3vb44bfmxbi.us-east-1.rds.amazonaws.com`, PostgreSQL 18.3, `db.t3.micro`, 10 GB, cifrado y privado.
+- Bucket S3: `vulkanstore-922140362944-us-east-1`.
+- ECR backend: `922140362944.dkr.ecr.us-east-1.amazonaws.com/vulkanstore-backend`.
+- ECR frontend: `922140362944.dkr.ecr.us-east-1.amazonaws.com/vulkanstore-frontend`.
+- ECS: clúster `vulkanstore-demo`, servicios `vulkanstore-backend` y `vulkanstore-frontend`.
 
-- ALB: `http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com`
-- VPC: `vpc-09315589ca61d2ea7` (`10.0.0.0/16`)
-- RDS: `vulkanstore-postgres.c3vb44bfmxbi.us-east-1.rds.amazonaws.com`
-- Bucket S3: `vulkanstore-922140362944-us-east-1`
-- ECR backend: `922140362944.dkr.ecr.us-east-1.amazonaws.com/vulkanstore-backend`
-- ECR frontend: `922140362944.dkr.ecr.us-east-1.amazonaws.com/vulkanstore-frontend`
-- ECS: `vulkanstore-demo`, servicios `vulkanstore-backend` y `vulkanstore-frontend`.
-- Jenkins: `http://54.211.164.58/login` (HTTP puerto 80, Nginx -> Jenkins 8080).
-- EC2 Lab 02/03: `54.164.157.34` (SSH y 8080 restringidos a la IP del estudiante).
+Las direcciones IP de las EC2 de laboratorio y de Jenkins cambian cuando se apagan y se vuelven a encender. No se fijan en este documento.
 
 ## Pipeline
 
@@ -28,15 +26,17 @@ El job `vulkanstore-pipeline` ejecuta:
 
 ## Limitaciones de AWS Academy
 
-- **CloudFront bloqueado.** El bucket S3 existe y contiene los assets, pero el frontend se sirve desde ECS para que la demo funcione. El paso 18 queda cerrado con la excepción documentada.
+- **CloudFront bloqueado.** El bucket S3 existe y contiene los assets, pero el frontend se sirve desde ECS. El paso 18 queda cerrado con la excepción documentada.
 - **Roles IAM personalizados bloqueados.** Se usa `LabRole` como execution role y `LabInstanceProfile` para las EC2.
+- **Cost Explorer y facturas restringidos.** La página de facturas responde `Necesita permisos`; el costo real se toma del widget de la consola y del presupuesto de Academy.
 - El stack y las instancias deben borrarse al terminar para no consumir presupuesto.
 
 ## Borrar
 
 ```bash
+aws s3 rm s3://vulkanstore-922140362944-us-east-1 --recursive
 aws cloudformation delete-stack --stack-name vulkanstore-demo
 aws cloudformation wait stack-delete-complete --stack-name vulkanstore-demo
 ```
 
-Vaciar el bucket S3 antes de borrar y terminar las dos EC2 de laboratorio.
+Después del video, borrar el snapshot de RDS y apagar las EC2 de laboratorio.

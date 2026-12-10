@@ -1,0 +1,13 @@
+Fecha de ejecución: 2026-12-10
+Motor: SQLite
+Comando: .\.venv\\Scripts\\python.exe -m pytest -c app/pytest.ini -q
+Resultado: 170 passed, 2 skipped in 140.44s (0:02:20)
+
+Salida:
+........................................................................ [ 41%]
+.................No new upgrade operations detected.
+.........................s..............s.............. [ 83%]
+............................                                             [100%]
+170 passed, 2 skipped in 140.44s (0:02:20)
+
+Las dos pruebas omitidas corresponden a concurrencia real, que se ejecuta en PostgreSQL.

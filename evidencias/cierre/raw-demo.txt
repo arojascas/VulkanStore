@@ -1,0 +1,21 @@
+== HEALTH ==
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 07:34:40 GMT
+Content-Type: text/plain
+Content-Length: 3
+Connection: keep-alive
+Server: nginx
+
+ok
+
+== API ==
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 07:34:41 GMT
+Content-Type: application/json
+Content-Length: 1066
+Connection: keep-alive
+Server: gunicorn
+Cache-Control: no-store
+Referrer-Policy: no-referrer
+
+{"items":[{"descripcion":"Polo de algod\u00f3n con el logo institucional.","disponible":true,"id":1,"imagen_url":"/assets/productos/polo-facultad.svg","moneda":"COP","nombre":"Polo Facultad","precio_centavos":3500000,"stock":11},{"descripcion":"Polo de edici\u00f3n VulkanStore.","disponible":true,"id":2,"imagen_url":"/assets/productos/polo-vulkan.svg","moneda":"COP","nombre":"Polo Vulkan","precio_centavos":3800000,"stock":7},{"descripcion":"Gorra ajustable con el logo institucional.","disponible":true,"id":3,"imagen_url":"/assets/productos/gorra-facultad.svg","moneda":"COP","nombre":"Gorra Facultad","precio_centavos":2500000,"stock":10},{"descripcion":"Gorra de edici\u00f3n VulkanStore.","disponible":false,"id":4,"imagen_url":"/assets/productos/gorra-vulkan.svg","moneda":"COP","nombre":"Gorra Vulkan","precio_centavos":2600000,"stock":0},{"descripcion":"Paquete de stickers institucionales.","disponible":true,"id":5,"imagen_url":"/assets/productos/stickers.svg","moneda":"COP","nombre":"Pack de Stickers","precio_centavos":500000,"stock":38}],"total":5}

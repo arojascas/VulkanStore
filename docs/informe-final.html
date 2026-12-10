@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe final de VulkanStore</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { font-size: 10.2pt; }
+  body { margin: 0; color: #111; background: #fff; font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.45; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; border-top: 7px solid #111; padding-top: 8mm; }
+  .kicker { font-size: 9pt; letter-spacing: 2.2px; text-transform: uppercase; color: #444; }
+  .cover h1 { font-family: Georgia, "Times New Roman", serif; font-size: 46pt; line-height: 0.95; letter-spacing: -2px; margin: 24mm 0 0; font-weight: 700; }
+  .subtitle { font-family: Georgia, "Times New Roman", serif; font-size: 17pt; margin-top: 5mm; color: #222; }
+  .cover-rule { border-top: 1.5px solid #111; margin: 12mm 0 0; width: 62mm; }
+  .cover-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; border-top: 1.5px solid #111; padding-top: 6mm; font-size: 9.5pt; line-height: 1.55; }
+  .names { font-family: Georgia, "Times New Roman", serif; font-size: 13pt; line-height: 1.35; }
+  h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; color: #111; }
+  h2 { font-size: 17pt; margin: 10mm 0 3mm; padding-top: 4mm; border-top: 1.5px solid #111; page-break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 7mm 0 2mm; page-break-after: avoid; }
+  p { margin: 0 0 3.2mm; orphans: 3; widows: 3; }
+  strong { font-weight: 700; }
+  a { color: #111; text-decoration: underline; text-underline-offset: 2px; }
+  code { font-family: "Courier New", monospace; font-size: 8.6pt; background: #f1f1f1; padding: 0.3mm 1mm; border-radius: 1px; }
+  pre { font-family: "Courier New", monospace; font-size: 8.2pt; line-height: 1.35; background: #f5f5f5; border-left: 3px solid #111; padding: 3mm 4mm; margin: 3mm 0 5mm; white-space: pre-wrap; page-break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 6mm; font-size: 9pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: #111; color: #fff; text-align: left; padding: 2.2mm 2.5mm; font-weight: 600; }
+  td { border-bottom: 0.6px solid #b8b8b8; padding: 2.1mm 2.5mm; vertical-align: top; }
+  ul, ol { margin: 1mm 0 4mm 5mm; padding: 0; }
+  li { margin-bottom: 1.4mm; }
+  figure { margin: 4mm 0 6mm; page-break-inside: avoid; }
+  figure img { width: 100%; border: 0.8px solid #111; filter: grayscale(1) contrast(1.05); }
+  figcaption { font-size: 8.4pt; color: #444; margin-top: 1.8mm; }
+  .diagrama { margin-top: 5mm; }
+  hr { border: 0; border-top: 0.8px solid #111; margin: 6mm 0; }
+  blockquote { margin: 3mm 0; padding-left: 4mm; border-left: 2px solid #111; color: #333; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div>
+    <div class="kicker">GTN 2026-2 · Grupo 04 · Informe final</div>
+    <h1>VulkanStore</h1>
+    <div class="subtitle">Tienda virtual de productos institucionales</div>
+    <div class="cover-rule"></div>
+  </div>
+  <div class="cover-meta">
+    <div class="names">Alejandro Rojas Casas<br>Juan Sebastian Rios Chalarca</div>
+    <div>Gestión de Tecnologías en la Nube<br>Universidad Nacional de Colombia<br>10 de diciembre de 2026</div>
+  </div>
+</section>
+<h2>1. Resumen</h2>
+<p>VulkanStore es una tienda virtual para productos institucionales de la facultad. El proyecto implementa catálogo, carrito, checkout, pedidos idempotentes, consulta de estado y administración por roles. La aplicación se despliega en AWS con frontend y backend separados en ECS Fargate, base de datos PostgreSQL cifrada en RDS, bucket S3 privado, Secrets Manager y un Application Load Balancer.</p>
+<p>La demo está disponible en <a href="http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com">http://vulkanstore-alb-653542176.us-east-1.elb.amazonaws.com</a> mientras el stack <code>vulkanstore-demo</code> exista. El costo real de diciembre fue de USD 9.14 al día 10, con una previsión de USD 13.04 para fin de mes. La estimación de la demo con 200 horas es USD 18.99, por debajo del presupuesto de USD 20. El escenario con el ALB encendido todo el mes sube a USD 32.11, por eso el stack se borra después de cada sesión.</p>
+<h2>2. Alcance</h2>
+<p>El proyecto cubre los siguientes entregables:</p>
+<ul>
+<li>Catálogo con fotos, precios y disponibilidad.</li>
+<li>Carrito y creación de pedidos para recoger en la facultad.</li>
+<li>Administración de productos y pedidos.</li>
+<li>Preparación de despachos por parte de bodega.</li>
+<li>Persistencia de pedidos ante fallos, con idempotencia.</li>
+<li>Infraestructura reproducible con CloudFormation.</li>
+<li>Pipeline de Jenkins para construir y desplegar.</li>
+<li>Evidencias de los laboratorios 01 a 06.</li>
+<li>Backup y restauración de RDS.</li>
+<li>Auditoría de seguridad y análisis de costos.</li>
+</ul>
+<h2>3. Arquitectura</h2>
+<pre><code class="language-text">Usuarios
+   |
+   v
+ALB público (HTTP, puerto 80)
+   |-----------------------|
+   v                       v
+Frontend Nginx         Backend Flask
+ECS Fargate            ECS Fargate
+   |                       |
+   |                       v
+   |                 RDS PostgreSQL
+   |                 privado y cifrado
+   |
+   v
+S3 privado (assets, versionado y SSE-S3)
+</code></pre>
+<p>La demo usa una sola zona de disponibilidad. El diseño objetivo con dos zonas, dos tareas por servicio y RDS Multi-AZ está documentado en <code>docs/arquitectura.md</code> y en <code>docs/arquitectura.png</code>.</p>
+<h3>Servicios de AWS</h3>
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VPC</td>
+<td>Red <code>10.0.0.0/16</code> con subredes públicas y privadas</td>
+</tr>
+<tr>
+<td>Application Load Balancer</td>
+<td>Entrada HTTP y health checks</td>
+</tr>
+<tr>
+<td>ECS Fargate</td>
+<td>Frontend y backend en contenedores</td>
+</tr>
+<tr>
+<td>ECR</td>
+<td>Imágenes con escaneo al publicar</td>
+</tr>
+<tr>
+<td>RDS PostgreSQL</td>
+<td>Datos de productos, pedidos y usuarios</td>
+</tr>
+<tr>
+<td>Secrets Manager</td>
+<td><code>DATABASE_URL</code> de RDS</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Assets del frontend, bloqueo público, SSE-S3 y versionado</td>
+</tr>
+<tr>
+<td>CloudWatch Logs</td>
+<td>Logs de ECS con retención de siete días</td>
+</tr>
+<tr>
+<td>CloudFormation</td>
+<td>Infraestructura completa y reproducible</td>
+</tr>
+<tr>
+<td>Jenkins</td>
+<td>Pipeline de build, push y despliegue</td>
+</tr>
+</tbody></table>
+<figure class="diagrama"><img src="arquitectura.png" alt="Diagrama de arquitectura de VulkanStore"><figcaption>Arquitectura objetivo con dos zonas de disponibilidad. La demo usa una sola zona por presupuesto.</figcaption></figure>
+<h2>4. Seguridad</h2>
+<p>La auditoría completa está en <code>evidencias/lab06-seguridad/README.md</code>. Se revisaron 22 controles: 13 cumplen, 2 se corrigieron y 7 se aceptaron como excepciones de la demo.</p>
+<p>Controles que cumplen:</p>
+<ul>
+<li>RDS privado, cifrado y con Security Group que solo acepta ECS.</li>
+<li>S3 con bloqueo de acceso público, SSE-S3 y versionado.</li>
+<li>Credenciales de base de datos en Secrets Manager.</li>
+<li>Sin claves ni archivos <code>.env</code> en el historial de Git.</li>
+<li>ECS solo recibe tráfico del ALB.</li>
+<li>SSH de la EC2 de laboratorio restringido a la IP del estudiante.</li>
+<li>Escaneo de imágenes ECR al publicar.</li>
+</ul>
+<p>Correcciones aplicadas:</p>
+<ul>
+<li>Cabeceras de seguridad en Nginx: <code>X-Frame-Options</code>, <code>Referrer-Policy</code> y <code>Permissions-Policy</code>.</li>
+<li>Política S3 que rechaza peticiones sin TLS.</li>
+</ul>
+<p>Excepciones aceptadas:</p>
+<ul>
+<li><code>LabRole</code> por restricción de AWS Academy.</li>
+<li>HTTP sin TLS, porque no hay dominio ni certificado.</li>
+<li>Cuentas demo <code>admin/admin</code> y <code>bodega/bodega</code>.</li>
+<li>Sin rotación automática de secretos.</li>
+<li>Sin CloudTrail propio, Flow Logs ni WAF.</li>
+<li>RDS no fuerza SSL en tránsito; la conexión va por la VPC privada.</li>
+</ul>
+<h2>5. Costos</h2>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th align="right">USD/mes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estimación con 200 h y 10 GB</td>
+<td align="right">18.99</td>
+</tr>
+<tr>
+<td>Estimación con 200 h y 20 GB</td>
+<td align="right">20.14</td>
+</tr>
+<tr>
+<td>Calculator con ALB 24/7</td>
+<td align="right">32.11</td>
+</tr>
+<tr>
+<td>Costo real al 2026-12-10</td>
+<td align="right">9.14</td>
+</tr>
+<tr>
+<td>Previsión de fin de mes</td>
+<td align="right">13.04</td>
+</tr>
+</tbody></table>
+<p>La estimación de 18.99 incluye RDS, ALB, dos tareas Fargate, S3, CloudWatch y dos EC2 de laboratorio durante 200 horas. La previsión real es menor porque el stack se desplegó el 6 de diciembre y no ha consumido el mes completo. El presupuesto del laboratorio muestra USD 21 de 50 consumidos.</p>
+<p>La conclusión operativa es que el ALB no se puede pausar. Para cumplir el presupuesto, el stack debe borrarse al terminar cada sesión. El snapshot de RDS se conserva hasta la sustentación y luego se borra.</p>
+<h2>6. Pruebas y confiabilidad</h2>
+<ul>
+<li><strong>170 pruebas aprobadas y 2 omitidas</strong> en SQLite.</li>
+<li><strong>172 pruebas aprobadas</strong> en PostgreSQL 17.</li>
+<li>Creación de pedidos en una transacción con descuento condicional de stock.</li>
+<li>Idempotencia con <code>solicitud_id</code>: el reintento devuelve el mismo pedido y no descuenta stock dos veces.</li>
+<li>Bloqueo de administración sin sesión y separación de roles.</li>
+<li>Backup y restore de RDS:<ul>
+<li>Snapshot: 4 minutos 45 segundos.</li>
+<li>Restore: 7 minutos 13 segundos.</li>
+<li>Verificación: 3 pedidos y 8.300.000 centavos recuperados.</li>
+</ul>
+</li>
+<li>RPO de 0 para los datos incluidos en el snapshot.</li>
+</ul>
+<h2>7. Laboratorios</h2>
+<table>
+<thead>
+<tr>
+<th>Laboratorio</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lab 01: costos estimados</td>
+<td>Completo, con 12 capturas y enlace público</td>
+</tr>
+<tr>
+<td>Lab 02: EC2, SSH y puerto 8080</td>
+<td>Completo</td>
+</tr>
+<tr>
+<td>Lab 03: Docker en EC2</td>
+<td>Completo</td>
+</tr>
+<tr>
+<td>Lab 04: Jenkins y primer despliegue</td>
+<td>Completo</td>
+</tr>
+<tr>
+<td>Lab 05: CloudFormation create/destroy</td>
+<td>Documentado; ejecución pendiente</td>
+</tr>
+<tr>
+<td>Lab 06: auditoría de seguridad</td>
+<td>Completo</td>
+</tr>
+</tbody></table>
+<h2>8. Evidencias</h2>
+<table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Carpeta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Costos estimados</td>
+<td><code>evidencias/lab01-costos/</code></td>
+</tr>
+<tr>
+<td>EC2 y SSH</td>
+<td><code>evidencias/lab02-ec2/</code></td>
+</tr>
+<tr>
+<td>Docker</td>
+<td><code>evidencias/lab03-docker/</code></td>
+</tr>
+<tr>
+<td>Jenkins</td>
+<td><code>evidencias/lab04-jenkins/</code></td>
+</tr>
+<tr>
+<td>CloudFormation</td>
+<td><code>evidencias/lab05-cloudformation/</code></td>
+</tr>
+<tr>
+<td>Seguridad</td>
+<td><code>evidencias/lab06-seguridad/</code></td>
+</tr>
+<tr>
+<td>Infraestructura AWS</td>
+<td><code>evidencias/hito3-aws/</code></td>
+</tr>
+<tr>
+<td>Backup y restore</td>
+<td><code>evidencias/rds-backup-restore/</code></td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td><code>evidencias/pruebas/</code></td>
+</tr>
+<tr>
+<td>Costos reales</td>
+<td><code>evidencias/finops-costos/</code></td>
+</tr>
+</tbody></table>
+<h2>9. Limitaciones</h2>
+<ul>
+<li>CloudFront está bloqueado por AWS Academy; el frontend se sirve desde ECS.</li>
+<li>La demo es Single-AZ y no tolera la caída de una zona.</li>
+<li>Hay una sola tarea por servicio.</li>
+<li>Las cuentas demo son débiles.</li>
+<li>El laboratorio no permite crear roles IAM propios.</li>
+<li>Cost Explorer no ofrece el desglose por servicio; el costo real se toma del widget de la consola.</li>
+<li>El Lab 05 queda pendiente de ejecución.</li>
+</ul>
+<h2>10. Conclusiones</h2>
+<p>VulkanStore cumple el flujo de compra, la administración, la persistencia y la infraestructura reproducible. La demo funciona en AWS con RDS cifrado, S3 privado, Secrets Manager y un ALB con health checks. La seguridad de la demo está documentada con hallazgos reales, correcciones aplicadas y excepciones explícitas. El costo real de diciembre se mantiene por debajo de USD 20, siempre que el stack se borre al terminar las sesiones.</p>
+<p>El trabajo futuro incluye habilitar CloudFront, agregar TLS en el ALB, configurar rotación de secretos, activar Flow Logs y CloudTrail, y ejecutar la prueba formal de create/destroy del Lab 05.</p>
+<h2>11. Referencias</h2>
+<ul>
+<li>Repositorio: <a href="https://github.com/arojascas/VulkanStore">https://github.com/arojascas/VulkanStore</a></li>
+<li>Documentación de arquitectura: <code>docs/arquitectura.md</code>.</li>
+<li>Contrato de API: <code>docs/api.md</code>.</li>
+<li>Costos: <code>docs/costos.md</code>.</li>
+<li>Seguridad: <code>evidencias/lab06-seguridad/README.md</code>.</li>
+<li>Evidencias: <code>evidencias/README.md</code>.</li>
+</ul>
+
+</body>
+</html>

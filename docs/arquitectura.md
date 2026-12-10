@@ -6,7 +6,7 @@ El proyecto separa dos escenarios:
 
 | Escenario | Uso | Disponibilidad | Costo estimado |
 |---|---|---|---:|
-| Demo temporal | Entrega y laboratorios | Single-AZ, una task por servicio | $18.98 con dos EC2 de labs |
+| Demo temporal | Entrega y laboratorios | Single-AZ, una task por servicio | $18.99 con dos EC2 de labs |
 | Diseño objetivo | Referencia de producción | Dos AZ, dos o más tasks, RDS Multi-AZ | Fuera del presupuesto |
 
 La demo es el despliegue presupuestado. El diseño objetivo cumple el paso 14 y aparece en `docs/arquitectura.png`.
@@ -31,11 +31,11 @@ El standby de RDS permite failover. No es una réplica de lectura.
 ## Despliegue de demo
 
 ```text
-Usuarios ──HTTPS──> ALB público ──> dos tasks ECS: frontend y backend
+Usuarios ──HTTP──> ALB público ──> dos tasks ECS: frontend y backend
                                           │
                                 RDS Single-AZ privado
 
-CloudFront ──OAC──> S3 privado
+S3 privado ──assets──> frontend ECS (CloudFront bloqueado)
 ```
 
 Las tasks usan IP pública para descargar imágenes y enviar logs. Sus Security Groups solo permiten entrada desde el ALB. Esta excepción evita el costo del NAT Gateway.
@@ -95,7 +95,7 @@ No se afirma un RTO sin una medición.
 - Sin NAT Gateway.
 - Stack no disponible fuera de las sesiones programadas.
 
-Estas excepciones mantienen el costo estimado en $18.98 con las dos EC2 de laboratorio.
+Estas excepciones mantienen el costo estimado en $18.99 con las dos EC2 de laboratorio.
 
 ## Entregables
 
