@@ -14,7 +14,7 @@ Tienda virtual de productos institucionales de la facultad. Proyecto del curso G
 | Costo real de diciembre | USD 9.14 al 2026-12-10; previsión USD 13.04 |
 | Estimación de la demo | USD 18.99 con 200 h y 10 GB |
 | Pruebas | 170 aprobadas y 2 omitidas en SQLite; 172 aprobadas en PostgreSQL |
-| Documento de cierre | `docs/informe-final.md` |
+| Documento de cierre | `docs/informe-final.md` y `docs/informe-final.pdf` |
 
 La demo es temporal. El stack se crea para las sesiones y se borra al terminar para no dejar el ALB y RDS encendidos todo el mes.
 
