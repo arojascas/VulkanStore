@@ -1,7 +1,7 @@
 # Informe final de VulkanStore
 
-**Curso:** Gestión de Tecnologías en la Nube, GTN 2026-2, grupo 04  
-**Integrantes:** Alejandro Rojas Casas y Juan Sebastian Rios Chalarca  
+**Curso:** Gestión de Tecnologías en la Nube, GTN 2026-2, grupo 04<br>
+**Integrantes:** Alejandro Rojas Casas y Juan Sebastian Rios Chalarca<br>
 **Fecha:** 10 de diciembre de 2026
 
 ## 1. Resumen

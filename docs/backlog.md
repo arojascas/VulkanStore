@@ -71,5 +71,5 @@
 
 ---
 
-**Actualizado**: 2026-12-10  
+**Actualizado**: 2026-12-10
 **Estado**: HU-01 a HU-04 implementadas y cerradas; Hito 0 y Hito 1 completos
