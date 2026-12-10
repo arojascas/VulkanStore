@@ -58,7 +58,7 @@ El diseño objetivo usa dos AZ, dos tasks, RDS Multi-AZ y salida privada mediant
 2. Borrar ALB, ECS y RDS al terminar.
 3. Conservar solo evidencias y recursos estáticos necesarios.
 4. Mantener logs durante siete días.
-5. Comparar esta estimación con AWS Cost Explorer en el paso 26.
+5. Comparar esta estimación con el costo real en la sección de costos de diciembre.
 
 ## Ajuste por la demo desplegada
 
@@ -72,9 +72,9 @@ La demo real usa dos servicios ECS Fargate (frontend y backend) y dos EC2 `t3.mi
 | S3 | $0.12 |
 | CloudWatch | $0.50 |
 | 2 EC2 t3.micro, 200 h | $4.16 |
-| **Total** | **$18.98** |
+| **Total** | **$18.99** |
 
-Margen estimado: **$1.02** si ambos EC2 y el stack se mantienen 200 horas. Para el laboratorio se borran al terminar.
+Margen estimado: **$1.01** si ambos EC2 y el stack se mantienen 200 horas. Para el laboratorio se borran al terminar.
 
 **Fuente de precio:** AWS Pricing Calculator, `us-east-1`, consulta del 2026-12-03.
 
@@ -89,3 +89,29 @@ Estimación pública del 2026-12-09: [enlace](https://calculator.aws/#/estimate?
 | Con ALB de 200 h y 10 GB de RDS (stack real) | 18.99 |
 
 El Calculator no permite configurar horas para el ALB y exige 20 GB de RDS. El presupuesto de USD 20 solo se cumple si el ALB existe unas 200 h al mes. Con el ALB encendido todo el mes el total es USD 32.11.
+
+## Costos reales de diciembre de 2026
+
+AWS Academy no expone facturas ni el desglose por servicio: la página `Facturas` responde `Necesita permisos` y `ce:ListCostAllocationTags` devuelve `AccessDenied`. El dato disponible es el widget `Costo y uso` de la consola.
+
+| Concepto | Valor |
+|---|---:|
+| Costo del mes en curso al 2026-12-10 | USD 9.14 |
+| Previsión de fin de mes | USD 13.04 |
+| Presupuesto del laboratorio | USD 21 de 50 |
+| Estimación de la demo, 200 h y 10 GB | USD 18.99 |
+| Diferencia entre previsión y estimación | -USD 5.95 |
+
+El costo real es de toda la cuenta e incluye las EC2 de los laboratorios y otros recursos del entorno, como dos instancias de otros proyectos. La previsión queda por debajo de la estimación porque el stack se desplegó el 6 de diciembre y no ha consumido las 200 horas completas. Si el ALB se dejara 730 horas, el escenario del Calculator sube a USD 32.11 y supera el presupuesto.
+
+Cost Explorer de la cuenta miembro devuelve importes cercanos a cero y una previsión de USD 3.90. La consola muestra USD 13.04. La diferencia viene de la consolidación de facturación de Academy. Se usa el widget de la consola como dato visible, no como desglose por servicio.
+
+Evidencia: `evidencias/finops-costos/README.md`, `evidencias/finops-costos/01-consola-costos.png` y `evidencias/finops-costos/02-presupuesto-academy.png`.
+
+## Optimizaciones de cierre
+
+1. Borrar el stack `vulkanstore-demo` después del video y la regresión.
+2. Borrar el snapshot `vulkanstore-postgres-backup-20261209-2137` al terminar la sustentación.
+3. Apagar las EC2 `vulkanstore-lab` y `vulkanstore-jenkins` cuando no se usen.
+4. Vaciar el bucket S3 antes de borrar el stack.
+5. Mantener la retención de logs en siete días.
