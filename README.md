@@ -208,3 +208,4 @@ Después del video, borrar también el snapshot `vulkanstore-postgres-backup-202
 - `docs/costos.md`: estimación, costos reales y optimizaciones.
 - `docs/despliegue-aws.md`: estado del despliegue.
 - `docs/informe-final.md`: informe de cierre del proyecto.
+- `docs/memoria-capstone.pdf`: memoria Capstone para la entrega final.
