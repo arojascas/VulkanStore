@@ -14,7 +14,7 @@ Tienda virtual de productos institucionales de la facultad. Proyecto del curso G
 | Costo parcial de diciembre | USD 9.14 al 2026-12-10; previsión USD 13.04 |
 | Estimación de la demo | USD 18.99 con 200 h y 10 GB |
 | Pruebas | 170 aprobadas y 2 omitidas en SQLite; concurrencia real pendiente en PostgreSQL |
-| Documento de cierre | `docs/informe-final.md` y `docs/informe-final.pdf` |
+| Documento de cierre | `docs/informe-final.pdf` y `docs/memoria-capstone.pdf` |
 
 La demo es temporal. El stack se crea para las sesiones y se borra al terminar para no dejar el ALB y RDS encendidos todo el mes.
 
@@ -207,5 +207,5 @@ Después del video, borrar también el snapshot `vulkanstore-postgres-backup-202
 - `docs/decisiones.md`: decisiones y trade-offs.
 - `docs/costos.md`: estimación, costos reales y optimizaciones.
 - `docs/despliegue-aws.md`: estado del despliegue.
-- `docs/informe-final.md`: informe de cierre del proyecto.
+- `docs/informe-final.pdf`: informe de cierre del proyecto.
 - `docs/memoria-capstone.pdf`: memoria Capstone para la entrega final.

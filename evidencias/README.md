@@ -22,7 +22,7 @@ La auditoría reemplaza el documento anterior, que contenía hallazgos hipotéti
 
 ## Cierre
 
-- Informe final: `docs/informe-final.md`.
+- Informe final: `docs/informe-final.pdf`.
 - README principal: `README.md`.
 - Costos: `docs/costos.md`.
 - Arquitectura: `docs/arquitectura.md`.
